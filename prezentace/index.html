@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matematika drží, padají lidé</title>
+<meta name="claude:search" content="Živá webová prezentace o 14 slajdech pro krátkou přednášku o kryptografii a Bitcoinu. Ukazuje, že šifry v historii padaly kvůli lidským chybám, ne kvůli matematice: Enigma, projekt Venona a opakované nonce v ECDSA podpisech, s animací eliptické křivky a skutečným výpočtem secp256k1 v prohlížeči. Tmavé slajdy s bitcoinovou oranžovou, ovládání šipkami, dotykem i tlačítky, řečnické poznámky.">
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--panel:#1a2130;--line:#2a3345;--ink:#eef2f7;--mute:#a9b4c2;--dim:#5c677d;--or:#f7931a;--ye:#ffd166;--re:#ef476f;--te:#2ec4b6;--mono:"Courier New",Consolas,monospace;--sans:"Segoe UI",Inter,system-ui,-apple-system,Roboto,Arial,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#05070b;color:var(--ink);font:16px/1.5 var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent}
+#vp{position:fixed;inset:0;overflow:hidden;touch-action:pan-y}
+#stage{width:1280px;height:720px;position:absolute;left:50%;top:50%;transform-origin:center;background:var(--bg);overflow:hidden}
+.s{position:absolute;inset:0;padding:52px 72px 60px;display:none;flex-direction:column;background:var(--bg)}
+.s.on{display:flex}
+.k{color:var(--or);font-size:20px;font-weight:600;margin:0 0 10px}
+h1{font-size:64px;line-height:1.04;margin:0;font-weight:800}
+h2{font-size:44px;line-height:1.06;margin:0 0 22px;font-weight:800}
+p{margin:0}
+.lead{font-size:25px;color:var(--mute);line-height:1.35}
+.big{font-size:29px;line-height:1.35}
+.or{color:var(--or)}.ye{color:var(--ye)}.re{color:var(--re)}.te{color:var(--te)}.mu{color:var(--mute)}
+.mono{font-family:var(--mono)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.card{background:var(--panel);border-radius:14px;padding:20px 24px}
+.card h3{margin:0 0 8px;font-size:24px;line-height:1.15}
+.card p{font-size:19px;color:var(--mute);line-height:1.4}
+.yr{font-family:var(--mono);color:var(--or);font-size:20px;font-weight:700;margin-bottom:6px}
+ul.b{margin:0;padding:0;list-style:none}
+ul.b li{font-size:22px;line-height:1.33;padding:8px 0 8px 30px;position:relative}
+ul.b li::before{content:"";position:absolute;left:4px;top:19px;width:10px;height:10px;border-radius:50%;background:var(--or)}
+ul.b li small{display:block;color:var(--mute);font-size:18px}
+.src{font-size:15px;color:var(--dim);margin-top:auto;padding-top:8px}
+.foot{position:absolute;left:72px;right:72px;bottom:20px;display:flex;justify-content:space-between;font-size:14px;color:var(--dim);pointer-events:none}
+#bar{position:absolute;left:0;bottom:0;height:4px;background:var(--or);transition:width .3s}
+button.x{font:600 17px var(--sans);color:var(--bg);background:var(--or);border:0;border-radius:10px;padding:10px 18px;cursor:pointer;min-height:44px}
+button.x.g{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+button.x:focus-visible,input:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+input.t{font:20px var(--mono);background:#0008;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;width:100%;min-height:48px}
+canvas{display:block;width:100%;height:100%}
+
+/* title */
+.title{justify-content:center;background:radial-gradient(900px 600px at 85% 60%,#f7931a22,transparent 70%),var(--bg)}
+.title h1{font-size:84px;max-width:860px}
+.title .lead{margin-top:26px;max-width:740px}
+.title .who{margin-top:44px;font-size:22px;color:var(--mute)}
+.coin{position:absolute;right:70px;top:150px;width:380px;height:380px;animation:spin 9s ease-in-out infinite}
+@keyframes spin{0%,70%{transform:rotateY(0)}85%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+.hashrain{position:absolute;left:72px;right:72px;bottom:60px;font:15px var(--mono);color:#f7931a55;white-space:nowrap;overflow:hidden}
+
+/* enigma */
+.crib{font-family:var(--mono);font-size:23px;line-height:1}
+.crib .row{display:flex;gap:2px;margin:6px 0;position:relative;height:36px}
+.crib .row span{width:24px;height:36px;display:grid;place-items:center;border-radius:5px;flex:none}
+.crib .c span{background:#ffffff14;color:var(--mute)}
+.crib .w{transition:transform .35s ease}
+.crib .w span{background:#f7931a26;color:var(--ink)}
+.crib .w span.x{background:var(--re);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chips i{font:700 15px var(--mono);font-style:normal;width:40px;height:30px;display:grid;place-items:center;border-radius:6px}
+.chips .n{background:#ef476f33;color:var(--re)}.chips .y{background:#2ec4b633;color:var(--te)}
+
+/* otp */
+.dg{font-family:var(--mono);font-size:22px;letter-spacing:1px}
+.lr{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;margin:7px 0}
+.lr b{font:600 17px var(--sans);color:var(--mute)}
+.lr .v{background:#ffffff0c;border-radius:8px;padding:8px 12px;min-height:44px;word-break:break-all;transition:opacity .5s,background .5s}
+.lr.key .v{background:#ef476f26;color:var(--re)}
+.lr.ok .v{background:#2ec4b626;color:var(--te)}
+.lr.fade .v{opacity:.15}
+.rule{border-top:2px dashed var(--line);margin:8px 0}
+
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tl div{border-top:4px solid var(--or);padding-top:10px}
+.tl div.bad{border-color:var(--re)}.tl div.fin{border-color:var(--te)}
+.tl b{display:block;font-family:var(--mono);font-size:21px;color:var(--or)}
+.tl div.bad b{color:var(--re)}.tl div.fin b{color:var(--te)}
+.tl span{font-size:16.5px;color:var(--mute);line-height:1.33;display:block;margin-top:3px}
+.vres{font:22px var(--mono);display:flex;gap:3px;flex-wrap:wrap}
+.vres span{width:24px;height:34px;display:grid;place-items:center;border-radius:4px;background:#ffffff0c}
+.vres span.h{background:var(--te);color:var(--bg);font-weight:700}
+.vres span.g{background:#f7931a33;color:var(--or)}
+
+/* nonce demo */
+.demo{background:var(--panel);border-radius:14px;padding:18px 22px;font:18px/1.45 var(--mono)}
+.demo .st{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:8px 0;opacity:.18;transition:opacity .4s}
+.demo .st.on{opacity:1}
+.demo .st > b{font:800 20px var(--sans);color:var(--or)}
+.demo .lab{font:600 18px var(--sans);color:var(--ink);display:block;margin-bottom:2px}
+.demo .hx{color:var(--mute);word-break:break-all}
+.hl{background:var(--re);color:#fff;border-radius:4px;padding:0 4px}
+.okk{background:var(--te);color:var(--bg);border-radius:4px;padding:0 4px;font-weight:700}
+
+/* curve */
+.cv{background:var(--panel);border-radius:14px;padding:14px;display:flex;flex-direction:column}
+.cv p{font-size:17px;color:var(--mute);margin-top:8px}
+.cv .c{flex:1;position:relative}
+.cv canvas{position:absolute;inset:0}
+
+/* brute */
+.brute{background:var(--panel);border-radius:14px;padding:22px 26px;margin-bottom:22px}
+.brute .num{font:700 30px var(--mono);color:var(--ye);word-break:break-all}
+.brute .pct{font:700 30px var(--mono);color:var(--re);word-break:break-all}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.nums .card b{display:block;font-size:46px;line-height:1.05;font-weight:800;color:var(--ye)}
+.nums .card b sup{font-size:26px}
+
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.split .card{padding:24px 28px}
+.split .no{border-top:5px solid var(--te)}.split .yes{border-top:5px solid var(--re)}
+.qt{width:100%;border-collapse:collapse;font-size:21px}
+.qt td,.qt th{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.qt th{color:var(--mute);font-weight:600;font-size:17px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 30px}
+.tips div{font-size:22px;padding:14px 18px;background:var(--panel);border-radius:12px;line-height:1.3}
+.tips div b{color:var(--or)}
+.end{justify-content:center;background:radial-gradient(800px 600px at 80% 50%,#f7931a2a,transparent 70%),var(--bg)}
+.end h1{font-size:96px}
+.refs{columns:2;column-gap:40px;font-size:15.5px;color:var(--mute);line-height:1.4}
+.refs p{margin:0 0 9px;break-inside:avoid}
+.refs b{color:var(--ink);font-weight:600}
+
+/* controls */
+#nav{position:fixed;right:10px;bottom:10px;display:flex;gap:6px;z-index:6;opacity:.35;transition:opacity .3s}
+#nav:hover,#nav.show{opacity:1}
+#nav button{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:#0d1117e6;color:var(--ink);font:700 18px var(--sans);cursor:pointer}
+#notes{position:fixed;left:0;right:0;bottom:0;height:42%;background:#0b0f16;border-top:3px solid var(--or);display:none;padding:14px max(18px,4vw) 70px;overflow:auto;z-index:5}
+#notes.on{display:block}
+#nh{display:flex;justify-content:space-between;gap:16px;font-size:15px;color:var(--mute);margin-bottom:8px;flex-wrap:wrap}
+#nh b{color:var(--or)}
+.nt{font-size:19px;line-height:1.5;max-width:1100px}
+.nt p{margin:0 0 10px}.nt ul{margin:0 0 10px;padding-left:22px}.nt li{margin:0 0 4px}.nt b{color:var(--ye)}
+#script{position:fixed;inset:0;background:var(--bg);overflow:auto;display:none;z-index:9;padding:30px max(18px,6vw)}
+#script.on{display:block}
+#script h2{font-size:28px;margin:34px 0 10px;color:var(--or)}
+#script .t{color:var(--mute);font-size:15px}
+#script p,#script li{font-size:18px;line-height:1.55;max-width:900px}
+#script b{color:var(--ye)}
+
+/* phone portrait: all slides stacked */
+body.list{overflow:auto}
+body.list #vp,body.list #nav{display:none}
+#list{display:none}
+body.list #list{display:block;padding:14px 12px 40px}
+#list h1.lt{font-size:26px;margin:4px 4px 4px}
+#list p.lh{font-size:15px;color:var(--mute);margin:0 4px 16px}
+.w{position:relative;overflow:hidden;border-radius:10px;margin:0 0 8px;box-shadow:0 0 0 1px var(--line)}
+.w > .in{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+.w .s{display:flex}
+#list details{margin:0 2px 26px;background:var(--panel);border-radius:10px;padding:4px 14px}
+#list summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--or);cursor:pointer}
+#list .nt{font-size:16px;padding-bottom:10px}
+@media print{body{overflow:visible;background:#fff;color:#000}#vp,#notes,#nav,#list{display:none!important}#script{position:static;display:block;background:#fff;color:#000}#script h2,#script b{color:#000}}
+@media(prefers-reduced-motion:reduce){#bar,.crib .w{transition:none}.coin{animation:none}}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+
+<section class="s title" data-t="0:00" data-a="title">
+  <svg class="coin" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="96" fill="#f7931a"/>
+    <circle cx="100" cy="100" r="96" fill="none" stroke="#ffd166" stroke-width="3" opacity=".6"/>
+    <path d="M100 18a82 82 0 0 1 0 164" fill="#00000022"/>
+    <text x="100" y="136" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="120" fill="#0d1117" transform="rotate(14 100 100)">₿</text>
+  </svg>
+  <p class="k">Orangepillsen · minikonference</p>
+  <h1>Matematika drží. Padají lidé.</h1>
+  <p class="lead">Jak se šifry ve skutečnosti lámou: od Enigmy přes Venonu až k vašemu bitcoinovému klíči.</p>
+  <p class="who">Michal Sýkora</p>
+  <div class="hashrain" id="rain"></div>
+</section>
+
+<section class="s" data-t="0:30">
+  <p class="k">Otázka na úvod</p>
+  <h2>„AI prolomí Bitcoin.“<br><span class="mu">Opravdu? Podívejme se, jak se šifry lámou doopravdy.</span></h2>
+  <div class="grid3" style="margin-top:18px">
+    <div class="card"><div class="yr">1940</div><h3>Enigma</h3><p>Stroj se 159 triliony nastavení. Padl na pozdravech a počasí.</p></div>
+    <div class="card"><div class="yr">1943</div><h3>Venona</h3><p>Dokonalá šifra. Padla, protože někdo vytiskl klíč dvakrát.</p></div>
+    <div class="card"><div class="yr">2010 · 2013</div><h3>ECDSA</h3><p>Křivka secp256k1 nikdy nepadla. Klíče ale ano, ze stejného důvodu jako Venona.</p></div>
+  </div>
+  <p class="big" style="margin-top:auto">Teze: <b class="or">šifry skoro nikdy nepadají kvůli matematice.</b> Padají kvůli lidem a implementaci.</p>
+</section>
+
+<section class="s" data-t="2:00" data-a="enigma">
+  <p class="k">Příběh 1 · Enigma, 1932–1945</p>
+  <h2>159 trilionů nastavení, a stejně ji četli</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)">
+    <ul class="b">
+      <li>Zdvojený klíč zprávy<small>Operátor psal 3písmenný klíč dvakrát za sebou. Na tom stavěl Marian Rejewski v roce 1932.</small></li>
+      <li>Líné klíče<small>ABC, AAA, iniciály přítelkyně. V Bletchley jim říkali „cillies“.</small></li>
+      <li>Předvídatelné texty („cribs“)<small>Denní hlášení počasí, „Keine besonderen Ereignisse“, pozdravy a podpisy.</small></li>
+      <li>Písmeno se nezašifruje samo na sebe<small>Díky tomu šlo crib přiložit a vyloučit špatné pozice.</small></li>
+    </ul>
+    <div>
+      <p class="mu" style="font-size:18px;margin-bottom:10px">Kde v zachycené depeši leží WETTERVORHERSAGE (předpověď počasí)?</p>
+      <div class="crib"><div class="row c" id="ecT"></div><div class="row w" id="ecW"></div></div>
+      <div class="chips" id="ecC"></div>
+      <p class="mu" style="font-size:17px;margin-top:12px" id="ecS">Červená = stejné písmeno nad sebou. To Enigma neumí, takže pozice je vyloučená.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" data-t="4:00" data-a="otp">
+  <p class="k">Příběh 2 · Venona, část 1</p>
+  <h2>Jednorázová tabulka: jediná šifra, kterou nelze prolomit</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)">
+    <ul class="b">
+      <li>Klíč jsou čistě náhodná čísla, stejně dlouhá jako zpráva.</li>
+      <li>Každá stránka bloku se použije <b class="or">jednou</b> a pak se zničí.</li>
+      <li>Claude Shannon (1949): bez klíče je každý text stejně pravděpodobný. Ani nekonečný počítač nepomůže.</li>
+      <li>Tak šifrovaly sovětské tajné služby depeše z USA.</li>
+    </ul>
+    <div>
+      <input class="t" id="otIn" value="UTOK ZA USVITU" maxlength="18" aria-label="Zpráva k zašifrování">
+      <div class="dg" style="margin-top:10px">
+        <div class="lr"><b>zpráva → čísla</b><div class="v" id="otP"></div></div>
+        <div class="lr key"><b>+ klíč z bloku</b><div class="v" id="otK"></div></div>
+        <div class="rule"></div>
+        <div class="lr"><b>= šifra</b><div class="v" id="otC"></div></div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:12px"><button class="x" id="otB">Nová stránka klíče</button><p class="mu" style="font-size:16px">A = 01, B = 02 … Sčítá se po číslicích bez přenosu: 7 + 5 = 2.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" data-t="5:00" data-a="venona">
+  <p class="k">Příběh 2 · Venona, část 2</p>
+  <h2>Stačilo vytisknout stránku dvakrát</h2>
+  <div class="tl">
+    <div class="bad"><b>1942</b><span>Němci u Moskvy. Pod tlakem vytištěno asi 35 000 stránek klíčů podruhé.</span></div>
+    <div><b>1943</b><span>Arlington Hall u Washingtonu zkoumá sovětské depeše a najde opakování.</span></div>
+    <div><b>1946</b><span>Meredith Gardner čte první depeše KGB, mj. jména vědců projektu Manhattan.</span></div>
+    <div><b>1949–51</b><span>Odhaleni Klaus Fuchs, Julius Rosenberg, Donald Maclean a další.</span></div>
+    <div class="fin"><b>1995</b><span>Odtajněno. Zhruba 3 000 depeší přečteno aspoň zčásti.</span></div>
+  </div>
+  <div class="dg" style="margin-top:16px;font-size:19px">
+    <div class="lr"><b>šifra 1</b><div class="v" id="vC1"></div></div>
+    <div class="lr"><b>− šifra 2</b><div class="v" id="vC2"></div></div>
+    <div class="lr key" id="vKr"><b>klíč</b><div class="v" id="vK">stejný v obou → při odečtení zmizí</div></div>
+    <div class="lr ok"><b>= rozdíl zpráv</b><div class="v" id="vD"></div></div>
+  </div>
+  <div style="display:flex;gap:16px;align-items:center;margin-top:6px">
+    <p style="font-size:19px;white-space:nowrap">Analytik hádá slovo ve zprávě 2: <b class="or mono">ENORMOZ</b><span class="mu"> (krycí název projektu Manhattan)</span></p>
+  </div>
+  <p class="mu" style="font-size:16px;margin:6px 0 4px">Co z toho vyjde ve zprávě 1 na pozici <b class="ye" id="vPos">0</b>:</p>
+  <div class="vres" id="vR"></div>
+</section>
+
+<section class="s" data-t="7:30" data-a="nonce">
+  <p class="k">Most do Bitcoinu · živě, skutečná křivka secp256k1</p>
+  <h2>Bitcoin má svou Venonu: nonce</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:28px">
+    <div>
+      <p class="big" style="font-size:24px">Každý ECDSA podpis potřebuje tajné jednorázové číslo <b class="or">k</b>. Přesně jako stránka z bloku.</p>
+      <p class="lead" style="margin-top:14px;font-size:21px">Použité dvakrát: dva podpisy = dvě rovnice o dvou neznámých. Soukromý klíč se dopočítá.</p>
+      <p class="mu" style="margin-top:14px;font-size:17px" class="mono">k = (z₁ − z₂) / (s₁ − s₂)<br>d = (s₁·k − z₁) / r</p>
+      <button class="x" id="nB" style="margin-top:18px">Spustit znovu</button>
+    </div>
+    <div class="demo" id="nD">
+      <div class="st"><b>1</b><div><span class="lab">Alice si vytvoří soukromý klíč d</span><span class="hx" id="n1"></span></div></div>
+      <div class="st"><b>2</b><div><span class="lab">Podepíše „Pošli 0,1 BTC Bobovi“</span><span class="hx" id="n2"></span></div></div>
+      <div class="st"><b>3</b><div><span class="lab">Podepíše „Pošli 0,2 BTC Karlovi“ se stejným k</span><span class="hx" id="n3"></span></div></div>
+      <div class="st"><b>4</b><div><span class="lab">Útočník vidí na blockchainu stejné r a počítá</span><span class="hx" id="n4"></span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" data-t="9:00" data-a="brain">
+  <p class="k">Ne teorie, ale skutečné ztráty</p>
+  <h2>Křivka nepadla nikdy. Klíče padaly opakovaně.</h2>
+  <div class="grid3">
+    <div class="card"><div class="yr">2010 · PlayStation 3</div><h3>Konstantní nonce</h3><p>Sony podepisovalo ECDSA se stále stejným k. Skupina fail0verflow spočítala hlavní klíč konzole.</p></div>
+    <div class="card"><div class="yr">2013 · Android</div><h3>Špatná náhoda</h3><p>Chyba v SecureRandom vedla k opakovaným nonce v peněženkách. Ukradeno kolem 55 BTC.</p></div>
+    <div class="card"><div class="yr">2015 · brainwallety</div><h3>Lidská „náhoda“</h3><p>Klíč z hesla nebo citátu. Na DEF CON 23 ukázáno, že boti takové adresy vybírají během vteřin.</p></div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <p style="color:var(--ink);font-size:19px;margin-bottom:8px">Brainwallet živě: soukromý klíč = SHA-256(heslo). Útočník udělá totéž pro miliony známých frází.</p>
+    <input class="t" id="bwIn" value="" aria-label="Heslo pro brainwallet">
+    <p class="mono" style="font-size:17px;margin-top:8px;color:var(--mute);word-break:break-all">klíč: <span class="re" id="bwK"></span></p>
+  </div>
+</section>
+
+<section class="s" data-t="10:00" data-a="curve">
+  <p class="k">Kde matematika drží · eliptická křivka y² = x³ + 7</p>
+  <h2>Tam snadno: body skáčou po křivce</h2>
+  <div class="grid2" style="flex:1;gap:24px">
+    <div class="cv"><div class="c"><canvas id="cR"></canvas></div><p>Sčítání bodů: přímka přes P a Q protne křivku ve třetím bodě, ten se překlopí. To je P + Q.</p></div>
+    <div class="cv"><div class="c"><canvas id="cF"></canvas></div><p>Na „ciferníku“ (modulo 97) skáče G, 2G, 3G… bez vzoru. Z cíle nejde vyčíst, kolik skoků to bylo.</p></div>
+  </div>
+</section>
+
+<section class="s" data-t="10:45" data-a="brute">
+  <p class="k">Zpátky to nejde</p>
+  <h2>Hrubá síla: celá těžařská síť proti jednomu klíči</h2>
+  <div class="brute">
+    <p class="mu" style="font-size:18px">Kdyby celá síť (~10²¹ pokusů za sekundu) začala zpětně počítat jeden klíč ve chvíli, kdy se objevil tento slajd:</p>
+    <div class="grid2" style="margin-top:10px;gap:20px">
+      <div><p class="mu" style="font-size:16px">pokusů hotovo</p><p class="num" id="bfN">0</p></div>
+      <div><p class="mu" style="font-size:16px">hotovo z 2¹²⁸</p><p class="pct" id="bfP">0 %</p></div>
+    </div>
+  </div>
+  <div class="nums">
+    <div class="card"><b>3,4 × 10<sup>38</sup></b><p>kroků potřebných na zpětný výpočet (2¹²⁸, Pollardova rho)</p></div>
+    <div class="card"><b>~10<sup>21</sup> / s</b><p>řádově výkon celé těžařské sítě v hashích</p></div>
+    <div class="card"><b>~10 mld. let</b><p>do konce. Vesmír je starý 13,8 mld. let.</p></div>
+  </div>
+  <p class="src">Velkorysý odhad pro útočníka: krok na křivce je mnohem dražší než SHA-256 hash na ASICu.</p>
+</section>
+
+<section class="s" data-t="11:30">
+  <p class="k">A co AI?</p>
+  <h2>AI nepřepočítá matematiku. Pomůže tam, kde vždycky selhávali lidé.</h2>
+  <div class="split">
+    <div class="card no">
+      <h3 class="te">Co AI neobejde</h3>
+      <ul class="b">
+        <li>2¹²⁸ kroků zůstane 2¹²⁸ kroků. Chytřejší model nezrychlí fyziku.</li>
+        <li>Prolomení by chtělo nový matematický algoritmus. Na ECDLP útočí matematici od roku 1985 a zkratku nenašli.</li>
+        <li>Takový objev by byl ověřitelný a změnil by celou kryptografii, nejen Bitcoin.</li>
+      </ul>
+    </div>
+    <div class="card yes">
+      <h3 class="re">Kde AI útočníkům reálně pomůže</h3>
+      <ul class="b">
+        <li>Phishing a falešná podpora na míru, v perfektní češtině.</li>
+        <li>Deepfake hlasu a videa: „volá kamarád, potřebuje pomoct“.</li>
+        <li>Hledání chyb v kódu peněženek. Stejný nástroj ale mají i obránci.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="lead" style="margin-top:auto">Je to Enigma znovu: útočí se na operátora, ne na stroj.</p>
+</section>
+
+<section class="s" data-t="13:00">
+  <p class="k">Jedna minuta o kvantu</p>
+  <h2>Reálná, ale vzdálená hrozba. A Bitcoin se umí upgradovat.</h2>
+  <table class="qt">
+    <tr><th>Algoritmus</th><th>Na co útočí</th><th>Dopad na Bitcoin</th></tr>
+    <tr><td><b>Shor</b> (1994)</td><td>Z veřejného klíče spočítá soukromý</td><td><span class="dot" style="background:var(--re)"></span>Vážný, ale potřebuje tisíce bezchybných logických qubitů, tj. statisíce až miliony fyzických. Dnešní stroje to zdaleka nemají.</td></tr>
+    <tr><td><b>Grover</b> (1996)</td><td>Hledání hashů</td><td><span class="dot" style="background:var(--te)"></span>SHA-256 klesne na zhruba 128 bitů bezpečnosti. Pořád dost.</td></tr>
+  </table>
+  <div class="grid2" style="margin-top:20px">
+    <div class="card"><h3>Kdo je vystavený</h3><p>Jen mince s veřejným klíčem na blockchainu: staré P2PK výstupy (včetně Satoshiho), opakovaně použité adresy, Taproot. Běžná adresa ukazuje jen hash klíče.</p></div>
+    <div class="card"><h3>Co se s tím dělá</h3><p>Návrhy na post-kvantové typy výstupů, např. BIP-360. Komunita to řeší bez paniky, ale vážně.</p></div>
+  </div>
+</section>
+
+<section class="s" data-t="13:45">
+  <p class="k">Co si odnést</p>
+  <h2>Matematika drží. <span class="or">Slabé místo jsi ty.</span></h2>
+  <div class="tips">
+    <div><b>Náhodu nech stroji.</b> Seed z ověřené hardwarové peněženky, nikdy z hesla nebo citátu.</div>
+    <div><b>Seed nikdy online.</b> Žádná fotka, cloud ani „support“. Nikdo legitimní ho po tobě nechce.</div>
+    <div><b>Adresu ověř na displeji</b> hardwarové peněženky, ne v počítači.</div>
+    <div><b>Adresy nepoužívej dvakrát.</b> Soukromí i menší kvantové riziko.</div>
+    <div><b>Software jen z ověřených zdrojů</b> a s ověřeným podpisem. Don't trust, verify.</div>
+    <div><b>Pozor na naléhavost.</b> Panika a spěch jsou nástroje útočníka, s AI ještě víc.</div>
+  </div>
+  <p class="lead" style="margin-top:auto">Enigma, Venona i Android: pokaždé stroj fungoval a selhal člověk nebo implementace.</p>
+</section>
+
+<section class="s end" data-t="15:00">
+  <p class="k">Díky!</p>
+  <h1>Otázky?</h1>
+  <p class="lead" style="margin-top:22px">Michal Sýkora · Orangepillsen</p>
+</section>
+
+<section class="s" data-t="záloha">
+  <p class="k">Zdroje</p>
+  <h2 style="font-size:36px">Kde si to ověřit</h2>
+  <div class="refs">
+    <p><b>S. Singh:</b> Kniha kódů a šifer. Dokořán/Argo 2003. Enigma, Rejewski, cribs, cillies.</p>
+    <p><b>Bletchley Park Trust:</b> počet nastavení armádní Enigmy (158 962 555 217 826 360 000).</p>
+    <p><b>C. Shannon:</b> Communication Theory of Secrecy Systems, 1949. Dokonalá utajenost jednorázové tabulky.</p>
+    <p><b>NSA/CCH:</b> Venona: An Overview; R. L. Benson: The Venona Story. Duplikované stránky 1942, Arlington Hall, Gardner, ENORMOZ, odtajnění 1995.</p>
+    <p><b>fail0verflow:</b> Console Hacking 2010: PS3 Epic Fail, 27C3, prosinec 2010.</p>
+    <p><b>bitcoin.org:</b> Android Security Vulnerability, 11. 8. 2013; The Register 12. 8. 2013 (cca 55 BTC).</p>
+    <p><b>R. Castellucci:</b> Cracking Cryptocurrency Brainwallets, DEF CON 23, 2015.</p>
+    <p><b>RFC 6979</b> (deterministické nonce), <b>BIP-340</b> (Schnorr), <b>SEC 2</b> (secp256k1).</p>
+    <p><b>P. Shor</b> 1994; <b>L. Grover</b> 1996; <b>Roetteler a kol.:</b> Quantum resource estimates for computing elliptic curve discrete logarithms, 2017.</p>
+    <p><b>BIP-360:</b> návrh post-kvantového typu výstupu, github.com/bitcoin/bips.</p>
+    <p><b>Živé ukázky</b> v prezentaci počítají skutečnou křivku secp256k1 a SHA-256 přímo v prohlížeči.</p>
+  </div>
+</section>
+
+<div class="foot"><span><span id="pg"></span> · Matematika drží. Padají lidé.</span></div>
+<div id="bar"></div>
+</div></div>
+
+<div id="nav"><button id="bP" aria-label="Předchozí slajd">‹</button><button id="bN" aria-label="Další slajd">›</button><button id="bNo" aria-label="Poznámky">N</button><button id="bF" aria-label="Celá obrazovka">⛶</button></div>
+<div id="notes"><div id="nh"><span><b id="ns"></b> <span id="ntm"></span></span><span>Uběhlo: <b id="clock">0:00</b> z 15:00 · R vynuluje</span></div><div class="nt" id="nt"></div></div>
+<div id="list"><h1 class="lt">Matematika drží. Padají lidé.</h1><p class="lh">Náhled pro mobil: slajdy pod sebou, poznámky pod každým. Na šířku telefonu se zobrazí jako prezentace.</p><div id="lw"></div></div>
+<div id="script"></div>
+
+<template id="notes-src">
+<div>
+<p><b>Cíl: 30 s.</b> Představ se jednou větou. Nečti nadpis, řekni ho po svém:</p>
+<p>„Dnes vám neukážu žádnou novou matematiku. Ukážu vám, že ji skoro nikdy nebylo potřeba lámat.“</p>
+<p>Dole běží skutečné SHA-256 hashe, jen pro atmosféru.</p>
+</div>
+<div>
+<p><b>Cíl: 1,5 min.</b> Háček. Zmiň aktuální FUD obecně, bez konkrétních titulků: „Poslední dobou čtu, že AI prolomí Bitcoin. Pojďme se podívat, jak se šifry v historii lámaly doopravdy.“</p>
+<p>Projdi tři karty jen jednou větou každou, jsou to upoutávky. Pak teze: <b>šifry nepadají kvůli matematice, ale kvůli lidem a implementaci.</b></p>
+<p>Číslo pro Enigmu: 158 962 555 217 826 360 000 nastavení, zhruba 159 trilionů (10²⁰). Platí pro armádní Enigmu se třemi rotory z pěti a deseti kabely v propojovací desce.</p>
+</div>
+<div>
+<p><b>Cíl: 2 min.</b> Tady jsi doma, vyprávěj. <b>Animace vpravo běží sama:</b> slovo WETTERVORHERSAGE se posouvá pod depeší a každá pozice, kde je nad sebou stejné písmeno, se vyloučí (červeně). Zelené pozice zůstávají jako kandidáti.</p>
+<ul>
+<li><b>Rejewski 1932:</b> Poláci (Rejewski, Różycki, Zygalski) zjistili, že operátor napíše klíč zprávy dvakrát za sebou (např. ABCABC). Opakování v prvních šesti písmenech každé depeše dalo matematickou strukturu. Němci zdvojování v roce 1940 z velké části zrušili, ale to už existovaly další triky.</li>
+<li><b>Cillies:</b> operátoři volili jako klíč zprávy klávesnicové sekvence nebo jména. Bletchley Park je odhadoval.</li>
+<li><b>Cribs:</b> meteostanice posílaly hlášení každý den ve stejný čas a ve stejném tvaru. Turingova bomba potřebovala právě takový odhad kousku textu.</li>
+</ul>
+<p>Pointa: <b>stroj byl dobrý, lidé ho používali předvídatelně.</b></p>
+</div>
+<div>
+<p><b>Cíl: 1 min.</b> <b>Živá ukázka:</b> do pole můžeš napsat libovolnou zprávu (třeba něco z publika). Tlačítko „Nová stránka klíče“ ukáže, že stejná zpráva dá pokaždé úplně jinou šifru.</p>
+<ul>
+<li>Zpráva se převede na čísla. Sověti ve skutečnosti používali kódovou knihu (slova → čtyř- a pětimístné skupiny). Tady pro jednoduchost A = 01, B = 02…</li>
+<li>K číslům se přičte klíč z bloku, číslice po číslici, bez přenosu (7 + 5 = 2). Příjemce má stejný blok a klíč odečte.</li>
+<li>Když je klíč opravdu náhodný, stejně dlouhý a <b>použitý jen jednou</b>, je šifra dokazatelně neprolomitelná (Shannon 1949). Každý možný text je stejně pravděpodobný.</li>
+</ul>
+<p>Most: „To je jako soukromý klíč s 256 bity skutečné náhody. Matematicky dokonalé. Teď sledujte, co se stane, když se člověk utne.“</p>
+</div>
+<div>
+<p><b>Cíl: 2,5 min. Hlavní příběh přednášky.</b> <b>Animace dole:</b> dvě šifry se stejným klíčem se od sebe odečtou, klíč zmizí. Pak analytik posouvá slovo ENORMOZ (skutečný krycí název KGB pro projekt Manhattan) po zprávě 2. Na špatných pozicích vychází nesmysl, na správné se ve zprávě 1 objeví čitelný text „S AGENT“.</p>
+<ul>
+<li><b>Kontext:</b> USA a SSSR byli spojenci, ale Sověti v USA intenzivně špehovali. Depeše z konzulátů do Moskvy šly přes komerční telegraf a Američané si je kopírovali.</li>
+<li><b>Chyba:</b> Na přelomu let 1941/42 stáli Němci u Moskvy a výroba bloků nestíhala. Někdo pod tlakem vytiskl zhruba <b>35 000 stránek klíčů podruhé</b> a rozdělil je do různých bloků.</li>
+<li><b>Arlington Hall:</b> 1. února 1943 začala americká armádní zpravodajská služba v Arlington Hall u Washingtonu zkoumat sovětské depeše. Program začínala Gene Grabeel, bývalá učitelka. Analytici (mezi nimi poručík Richard Hallock) během roku 1943 zjistili, že se některé stránky klíčů opakují.</li>
+<li><b>Princip:</b> Dvě depeše se stejnou stránkou klíče od sebe odečtu a klíč se vyruší. Zbyde „rozdíl dvou textů“. Analytik hádá pravděpodobná slova v jedné zprávě a kontroluje, jestli z druhé vyjde smysl. Stejný trik s cribs jako u Enigmy.</li>
+<li><b>Gardner:</b> Lingvista Meredith Gardner od roku 1946 rekonstruoval kódovou knihu KGB a četl depeše. Mezi prvními byl seznam vědců z projektu Manhattan.</li>
+<li><b>Výsledky:</b> Odhaleni fyzik Klaus Fuchs (přiznal se 1950), Julius a Ethel Rosenbergovi (popraveni 1953), britský diplomat Donald Maclean z „cambridgeské pětky“ (uprchl 1951) a stovky krycích jmen. Přečíst se dalo jen kolem 3 000 depeší, často jen částečně. I to stačilo.</li>
+<li><b>Ironie:</b> I samotnou Venonu prozradil člověk. William Weisband z Arlington Hall ji vyzradil Sovětům a Kim Philby o ní věděl jako styčný důstojník ve Washingtonu. Sověti systém změnili, ale staré depeše už ležely v amerických archivech.</li>
+<li><b>Konec:</b> Program běžel do roku 1980, odtajněn v červenci 1995.</li>
+</ul>
+<p>Věta na konec: <b>„Matematika platila celou dobu. Někdo jen použil klíč dvakrát.“</b> Pauza.</p>
+</div>
+<div>
+<p><b>Cíl: 1,5 min. Živá ukázka na skutečné bitcoinové křivce secp256k1</b>, počítá to prohlížeč právě teď. Kroky naskakují samy:</p>
+<ul>
+<li>1: vznikne náhodný soukromý klíč (pokaždé jiný).</li>
+<li>2 a 3: dvě transakce podepsané se stejným k. Upozorni na <b>stejné r</b> (červeně). r je x-ová souřadnice bodu k·G a v podpisu je veřejně vidět.</li>
+<li>4: ze dvou podpisů se spočítá k a z něj soukromý klíč. Zelené „shoduje se“ znamená, že útočník má klíč. Řekni: „Tohle trvalo méně než sekundu. Křivka přitom zůstala netknutá.“</li>
+</ul>
+<p>Tlačítko „Spustit znovu“ vygeneruje nový klíč, kdyby někdo nevěřil.</p>
+<p><b>Pokud se zeptají experti:</b> dnes se tomu brání deterministickým nonce podle RFC 6979: k se odvodí z hashe soukromého klíče a zprávy, takže se pro různé zprávy nemůže zopakovat a nezávisí na kvalitě generátoru. Schnorr (BIP-340) odvozuje nonce podobně a přidává pomocnou náhodu. Existují i jemnější mřížkové (lattice) útoky, když nonce není dokonale náhodné. Stačí zmínit.</p>
+</div>
+<div>
+<p><b>Cíl: 1 min.</b> Rychle tři příklady, pak <b>živý brainwallet:</b> do pole se samo napíše „satoshi nakamoto“ a pod ním vznikne soukromý klíč. Můžeš nechat někoho z publika říct heslo a napsat ho. Pointa: „Pokud jste na tuhle frázi kdy poslali bitcoiny, jsou dávno pryč.“</p>
+<ul>
+<li><b>PS3 (prosinec 2010, 27C3):</b> Sony podepisovalo software ECDSA, ale místo náhodného k použilo konstantu. fail0verflow spočítali soukromý podpisový klíč konzole.</li>
+<li><b>Android (srpen 2013):</b> chyba v inicializaci Java třídy SecureRandom. Peněženky generovaly opakovaná nonce. bitcoin.org vydal 11. 8. 2013 varování, ukradeno bylo podle tehdejších zpráv kolem 55 BTC.</li>
+<li><b>Brainwallety (DEF CON 23, 2015):</b> Ryan Castellucci ukázal, že adresy z hesel a citátů hlídají boti a vyberou je, jakmile na ně přijdou peníze.</li>
+</ul>
+</div>
+<div>
+<p><b>Cíl: 45 s.</b> Animace běží samy, ty jen komentuj.</p>
+<ul>
+<li><b>Vlevo</b> je ta samá rovnice jako v Bitcoinu, y² = x³ + 7, nakreslená přes reálná čísla. „Sčítání“ bodů je geometrický trik: přímka přes dva body, třetí průsečík, překlopit. Opakováním vznikne k·G.</li>
+<li><b>Vpravo</b> je tatáž rovnice počítaná na ciferníku (modulo 97). Bod skáče G, 2G, 3G… a vypadá to jako náhodný chaos. V Bitcoinu není ciferník 97, ale číslo s 78 ciframi.</li>
+<li>Veřejný klíč = soukromý klíč × G, asi 256 zdvojení a sčítání. Telefon to dá za milisekundu.</li>
+</ul>
+</div>
+<div>
+<p><b>Cíl: 45 s.</b> Počítadlo běží od chvíle, kdy se slajd ukázal. Nech publikum chvíli koukat, jak čísla vlevo letí a vpravo se nic nehne.</p>
+<ul>
+<li>Zpátky je to problém diskrétního logaritmu na eliptické křivce. Nejlepší známý obecný útok (Pollardova rho metoda) potřebuje ~2¹²⁸ kroků ≈ 3,4 × 10³⁸.</li>
+<li>Síť dělá řádově 10²¹ hashů za sekundu. I kdyby místo hashů dělala kroky útoku stejně rychle, trvalo by to ~10 miliard let.</li>
+<li>Poctivě dodej: to je velkorysé pro útočníka. Krok na křivce je mnohem dražší než hash a ASICy umí jen SHA-256.</li>
+</ul>
+</div>
+<div>
+<p><b>Cíl: 1,5 min.</b> Nespekuluj, jak by AI šifru lámala. Drž se toho, co by musela obejít.</p>
+<ul>
+<li>„AI je software. Běží na stejných čipech a stejné fyzice. 2¹²⁸ kroků nezkrátí.“</li>
+<li>Jediná cesta by byl nový algoritmus. Eliptické křivky navrhli nezávisle Koblitz a Miller v roce 1985 a od té doby na ně matematici útočí. Kdyby AI takový objev udělala, byl by veřejně ověřitelný a padla by s ním velká část internetové kryptografie.</li>
+<li>Realistické riziko: AI zlevní to, co fungovalo vždycky. Phishing bez chyb, falešná podpora, deepfake hlasu, automatické hledání chyb v kódu. Poslední bod funguje oběma směry.</li>
+</ul>
+<p>Věta na přechod: <b>„Je to Enigma znovu: útočí se na operátora, ne na stroj.“</b></p>
+</div>
+<div>
+<p><b>Cíl: 45 s.</b> Jen přehled, hloubku nech na dotazy.</p>
+<ul>
+<li><b>Shor:</b> na dostatečně velkém kvantovém počítači řeší diskrétní logaritmus. Odhad Roettelera a kol. (2017) pro 256bitovou křivku je kolem 2 300 logických qubitů, po opravě chyb statisíce až miliony fyzických. Dnešní stroje mají stovky až nízké tisíce chybových qubitů.</li>
+<li><b>Grover:</b> u hashů jen zhruba odmocní práci. SHA-256 má pořád ~128 bitů bezpečnosti.</li>
+<li><b>Kdo je vystavený:</b> staré P2PK (sem patří mince připisované Satoshimu, podle odhadů kolem milionu BTC), opakovaně použité adresy a Taproot (výstup obsahuje upravený veřejný klíč). Běžné P2PKH/P2WPKH adresy ukazují jen hash, dokud se z nich neutrácí.</li>
+<li><b>BIP-360:</b> návrh nového typu výstupu jako první krok k post-kvantovým podpisům. Detaily se vyvíjejí.</li>
+</ul>
+<p>Pokud se zeptají do hloubky (Urza, Sodomák): „To je otázka spíš pro vás, já tu mluvím o historii a lidském faktoru.“ To je silná odpověď.</p>
+</div>
+<div>
+<p><b>Cíl: 1 min.</b> Vrať se k tezi a dej praktické tipy. Vyber dva nebo tři podle času.</p>
+<p>Poslední věta: <b>„Enigma, Venona i Android: stroj fungoval, selhal člověk. Tak ať to nejste vy.“</b></p>
+</div>
+<div>
+<p><b>5 minut dotazů.</b> Připravené odpovědi:</p>
+<ul>
+<li><b>„Je SHA-256 nebo secp256k1 bezpečné?“</b> Ano, žádný praktický útok není znám. Historie ukazuje, že dřív selže implementace.</li>
+<li><b>„Jak se dnes brání opakovanému nonce?“</b> RFC 6979 (deterministické nonce) a u Schnorra BIP-340.</li>
+<li><b>„Co Satoshiho mince a kvantum?“</b> Jsou v P2PK, veřejný klíč je vidět. V komunitě se diskutuje, co s nimi. Není rozhodnuto.</li>
+<li><b>„Proč ne RSA?“</b> Eliptické křivky dávají stejnou bezpečnost s mnohem kratším klíčem (256 bitů vs. ~3072 bitů RSA).</li>
+<li><b>„Je ta ukázka s nonce opravdová?“</b> Ano, prohlížeč počítá skutečnou křivku secp256k1 a SHA-256. Klíč je náhodný a po prezentaci zmizí.</li>
+<li><b>Nevíš?</b> „Dobrá otázka, to nevím jistě a nechci plácnout. Možná to ví někdo tady v sále.“</li>
+</ul>
+</div>
+<div>
+<p>Záložní slajd se zdroji. Nepromítej ho, pokud se nikdo nezeptá.</p>
+</div>
+</template>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S=[...document.querySelectorAll('#stage .s')];
+const N=S.length;
+const nsrc=[...$('notes-src').content.children].map(d=>d.innerHTML);
+const stage=$('stage');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let i=0,t0=null,mode='';
+
+/* ---------- SHA-256 ---------- */
+const KK=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+function sha256(str){
+  const m=new TextEncoder().encode(str),l=m.length,nb=((l+9+63)>>6)<<6,b=new Uint8Array(nb);
+  b.set(m);b[l]=0x80;const bits=l*8;b[nb-4]=bits>>>24;b[nb-3]=bits>>>16&255;b[nb-2]=bits>>>8&255;b[nb-1]=bits&255;
+  let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const w=new Uint32Array(64),r=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let o=0;o<nb;o+=64){
+    for(let t=0;t<16;t++)w[t]=(b[o+4*t]<<24)|(b[o+4*t+1]<<16)|(b[o+4*t+2]<<8)|b[o+4*t+3];
+    for(let t=16;t<64;t++){const s0=r(w[t-15],7)^r(w[t-15],18)^(w[t-15]>>>3),s1=r(w[t-2],17)^r(w[t-2],19)^(w[t-2]>>>10);w[t]=(w[t-16]+s0+w[t-7]+s1)|0}
+    let [a,bb,c,d,e,f,g,hh]=h;
+    for(let t=0;t<64;t++){const S1=r(e,6)^r(e,11)^r(e,25),ch=(e&f)^(~e&g),t1=(hh+S1+ch+KK[t]+w[t])|0,S0=r(a,2)^r(a,13)^r(a,22),mj=(a&bb)^(a&c)^(bb&c),t2=(S0+mj)|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
+    h=h.map((v,j)=>(v+[a,bb,c,d,e,f,g,hh][j])|0);
+  }
+  return h.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('');
+}
+
+/* ---------- secp256k1 ---------- */
+const P=0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2Fn;
+const NN=0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141n;
+const G=[0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798n,0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8n];
+const md=(a,m)=>((a%m)+m)%m;
+const inv=(a,m)=>{let [o,r]=[md(a,m),m],[x,y]=[1n,0n];while(r){const q=o/r;[o,r]=[r,o-q*r];[x,y]=[y,x-q*y]}return md(x,m)};
+const padd=(A,B)=>{if(!A)return B;if(!B)return A;const [x1,y1]=A,[x2,y2]=B;
+  if(x1===x2&&md(y1+y2,P)===0n)return null;
+  const l=x1===x2?md(3n*x1*x1*inv(2n*y1,P),P):md((y2-y1)*inv(x2-x1,P),P);
+  const x3=md(l*l-x1-x2,P);return [x3,md(l*(x1-x3)-y1,P)]};
+const pmul=(k,A)=>{let R=null,Q=A;while(k>0n){if(k&1n)R=padd(R,Q);Q=padd(Q,Q);k>>=1n}return R};
+const rnd=()=>{const b=new Uint8Array(32);crypto.getRandomValues(b);return md(BigInt('0x'+[...b].map(x=>x.toString(16).padStart(2,'0')).join('')),NN-1n)+1n};
+const hx=v=>v.toString(16).padStart(64,'0');
+const sh=v=>{const s=hx(v);return s.slice(0,10)+'…'+s.slice(-6)};
+const pub=Q=>(Q[1]&1n?'03':'02')+hx(Q[0]);
+
+/* ---------- animations ---------- */
+const A={};
+const timers={};
+const later=(key,fn,ms)=>{(timers[key]=timers[key]||[]).push(setTimeout(fn,reduce?0:ms))};
+const clear=key=>{(timers[key]||[]).forEach(clearTimeout);timers[key]=[]};
+
+A.title={enter(){},frame(t){if(t-(this.l||0)<260)return;this.l=t;const r=$('rain');this.n=(this.n||0)+1;const h=sha256('blok '+this.n);r.textContent=(h+'  '+r.textContent).slice(0,400)}};
+
+const EC='EDYJKNLQUFSBERGLAPNTYKQO';
+const EW='WETTERVORHERSAGE';
+$('ecT').innerHTML=[...EC].map(c=>'<span>'+c+'</span>').join('');
+$('ecW').innerHTML=[...EW].map(c=>'<span>'+c+'</span>').join('');
+A.enigma={enter(){clear('en');const w=$('ecW'),ch=$('ecC'),max=EC.length-EW.length;ch.innerHTML='';let bad=0;
+  const step=o=>{w.style.transform='translateX('+(o*26)+'px)';const sp=[...w.children];let hit=0;
+    sp.forEach((s,j)=>{const x=EC[o+j]===EW[j];s.classList.toggle('x',x);if(x)hit++});
+    if(hit)bad++;ch.insertAdjacentHTML('beforeend','<i class="'+(hit?'n':'y')+'">'+(hit?'✗':'✓')+o+'</i>');
+    $('ecS').textContent='Vyloučeno '+bad+' z '+(o+1)+' pozic. Zelené zůstávají jako kandidáti pro bombu.';
+    if(o<max)later('en',()=>step(o+1),850)};
+  later('en',()=>step(0),400)}};
+
+const enc=s=>[...s.toUpperCase()].map(c=>{const k=c.charCodeAt(0)-64;return k>=1&&k<=26?String(k).padStart(2,'0'):'00'}).join('');
+const dadd=(a,b)=>[...a].map((d,j)=>(+d+ +b[j])%10).join('');
+const dsub=(a,b)=>[...a].map((d,j)=>(+d- +b[j]+10)%10).join('');
+const rdig=n=>{const b=new Uint8Array(n);crypto.getRandomValues(b);return [...b].map(x=>x%10).join('')};
+const grp=s=>s.replace(/(\d{5})/g,'$1 ').trim();
+let otKey=rdig(60);
+const otDraw=()=>{const p=enc($('otIn').value.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z ]/g,'')),k=otKey.slice(0,p.length);
+  $('otP').textContent=grp(p);$('otK').textContent=grp(k);$('otC').textContent=grp(dadd(p,k))};
+$('otIn').addEventListener('input',otDraw);
+$('otB').addEventListener('click',()=>{otKey=rdig(60);otDraw()});
+A.otp={enter(){otDraw()}};
+
+const dec=s=>{let o='';for(let j=0;j+1<s.length;j+=2){const v=+s.slice(j,j+2);o+=v===0?' ':v<=26?String.fromCharCode(64+v):'·'}return o};
+const M1='SCHUZKA S AGENTEM VE STREDU',M2='PROJEKT ENORMOZ JE V POHYBU',CR='ENORMOZ';
+A.venona={enter(){clear('ve');const K=rdig(M1.length*2),c1=dadd(enc(M1),K),c2=dadd(enc(M2),K),D=dsub(c1,c2);
+  $('vC1').textContent=grp(c1);$('vC2').textContent=grp(c2);$('vD').textContent='';$('vKr').classList.remove('fade');
+  const R=$('vR');R.innerHTML=[...M1].map(()=>'<span></span>').join('');$('vPos').textContent='–';
+  later('ve',()=>{$('vKr').classList.add('fade');$('vD').textContent=grp(D)},1500);
+  const step=pos=>{$('vPos').textContent=pos;const guess=enc(CR),seg=D.slice(pos*2,pos*2+guess.length);
+    const m1=dec(dadd(seg,guess));const ok=pos===8;
+    [...R.children].forEach((s,j)=>{const inn=j>=pos&&j<pos+CR.length;s.textContent=inn?m1[j-pos]:'';s.className=inn?(ok?'h':'g'):''});
+    if(!ok)later('ve',()=>step(pos+1),900)};
+  later('ve',()=>step(0),3000)}};
+
+A.nonce={enter(){clear('no');const st=[...$('nD').querySelectorAll('.st')];st.forEach(s=>s.classList.remove('on'));['n1','n2','n3','n4'].forEach(x=>$(x).innerHTML='');
+  const d=rnd(),k=rnd(),Q=pmul(d,G),R=pmul(k,G),r=md(R[0],NN);
+  const z1=BigInt('0x'+sha256('Pošli 0,1 BTC Bobovi')),z2=BigInt('0x'+sha256('Pošli 0,2 BTC Karlovi'));
+  const ki=inv(k,NN),s1=md(ki*(z1+r*d),NN),s2=md(ki*(z2+r*d),NN);
+  const kr=md((z1-z2)*inv(s1-s2,NN),NN),dr=md((s1*kr-z1)*inv(r,NN),NN);
+  const show=(n,h)=>{st[n].classList.add('on');$('n'+(n+1)).innerHTML=h};
+  later('no',()=>show(0,'d = '+sh(d)+'<br>veřejný klíč = '+pub(Q).slice(0,14)+'…'),300);
+  later('no',()=>show(1,'r = <span class="hl">'+sh(r)+'</span><br>s₁ = '+sh(s1)),1700);
+  later('no',()=>show(2,'r = <span class="hl">'+sh(r)+'</span><br>s₂ = '+sh(s2)),3100);
+  later('no',()=>show(3,'k = (z₁−z₂)/(s₁−s₂) = '+sh(kr)+'<br>d = '+sh(dr)+' <span class="okk">'+(dr===d?'shoduje se ✓':'chyba')+'</span>'),4700)}};
+$('nB').addEventListener('click',()=>A.nonce.enter());
+
+const bwDraw=()=>{const v=$('bwIn').value;$('bwK').textContent=v?hx(md(BigInt('0x'+sha256(v)),NN)):''};
+$('bwIn').addEventListener('input',bwDraw);
+A.brain={enter(){clear('bw');const txt='satoshi nakamoto';$('bwIn').value='';bwDraw();
+  [...txt].forEach((c,j)=>later('bw',()=>{$('bwIn').value=txt.slice(0,j+1);bwDraw()},500+j*110))}};
+
+/* curve canvases */
+const fit2=c=>{const r=c.getBoundingClientRect(),w=c.parentElement.clientWidth,h=c.parentElement.clientHeight,d=2;if(c.width!==w*d){c.width=w*d;c.height=h*d}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return [x,w,h]};
+const col=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const ry=x=>Math.sqrt(Math.max(0,x*x*x+7));
+const RP=[-1.6,-1.0,0.2,0.9,1.6,2.2].map(x=>[x,ry(x)]);
+const pairs=[];
+for(const a of RP)for(const b of RP)for(const sb of [1,-1]){const P1=[a[0],-a[1]],Q1=[b[0],b[1]*sb];if(Math.abs(P1[0]-Q1[0])<0.3)continue;const l=(Q1[1]-P1[1])/(Q1[0]-P1[0]),x3=l*l-P1[0]-Q1[0];if(x3>3.6||x3<-1.9)continue;const y3=l*(P1[0]-x3)-P1[1];pairs.push([P1,Q1,[x3,-y3],[x3,y3]])}
+A.curve={enter(t){this.t0=t;this.pts=null},frame(t){
+  const [x,w,h]=fit2($('cR'));const X=v=>(v+2.4)/6.2*w,Y=v=>h/2-v*h/22;
+  x.clearRect(0,0,w,h);x.strokeStyle=col('--line');x.lineWidth=1;x.beginPath();x.moveTo(0,h/2);x.lineTo(w,h/2);x.moveTo(X(0),0);x.lineTo(X(0),h);x.stroke();
+  x.strokeStyle=col('--or');x.lineWidth=3;for(const sg of [1,-1]){x.beginPath();for(let v=-1.913;v<=3.8;v+=0.01){const y=sg*ry(v);v<=-1.91?x.moveTo(X(v),Y(y)):x.lineTo(X(v),Y(y))}x.stroke()}
+  const e=(t-this.t0)/1000,cyc=4.2,k=Math.floor(e/cyc)%pairs.length,ph=(e%cyc)/cyc;const [p,q,mid,res]=pairs[(k*7)%pairs.length];
+  const dot=(pt,c,lab)=>{x.fillStyle=c;x.beginPath();x.arc(X(pt[0]),Y(pt[1]),8,0,7);x.fill();x.fillStyle=col('--ink');x.font='600 17px system-ui';x.fillText(lab,X(pt[0])+12,Y(pt[1])-10)};
+  const l=(q[1]-p[1])/(q[0]-p[0]);
+  if(ph>0.15){const u=Math.min(1,(ph-0.15)/0.25),x0=-2.4,x1=x0+(3.8-x0)*u;x.strokeStyle=col('--te');x.lineWidth=2;x.beginPath();x.moveTo(X(x0),Y(p[1]+l*(x0-p[0])));x.lineTo(X(x1),Y(p[1]+l*(x1-p[0])));x.stroke()}
+  if(ph>0.45){dot(mid,col('--mute'),'')}
+  if(ph>0.55){const u=Math.min(1,(ph-0.55)/0.2);x.setLineDash([6,6]);x.strokeStyle=col('--ye');x.beginPath();x.moveTo(X(mid[0]),Y(mid[1]));x.lineTo(X(mid[0]),Y(mid[1]+(res[1]-mid[1])*u));x.stroke();x.setLineDash([])}
+  dot(p,col('--ink'),'P');dot(q,col('--ink'),'Q');
+  if(ph>0.75)dot(res,col('--re'),'P + Q');
+  /* finite field */
+  const [f,fw,fh]=fit2($('cF'));const m=97;
+  if(!this.pts){this.pts=[];for(let a=0;a<m;a++)for(let b=0;b<m;b++)if((b*b)%m===(a*a*a+7)%m)this.pts.push([a,b]);
+    const add=(A1,B1)=>{if(!A1)return B1;const [x1,y1]=A1,[x2,y2]=B1;if(x1===x2&&(y1+y2)%m===0)return null;const iv=v=>{v=((v%m)+m)%m;let r=1;for(let e2=m-2,b2=v;e2;e2>>=1,b2=b2*b2%m)if(e2&1)r=r*b2%m;return r};
+      const L=x1===x2?3*x1*x1%m*iv(2*y1)%m:((y2-y1)%m+m)%m*iv(x2-x1)%m;const x3=((L*L-x1-x2)%m+m)%m;return [x3,((L*(x1-x3)-y1)%m+m)%m]};
+    let g=this.pts.find(pp=>pp[0]===1)||this.pts[0];this.mul=[];let c=null;for(let n=0;n<40;n++){c=add(c,g);if(!c)break;this.mul.push(c)}}
+  const pad=16,FX=v=>pad+v/(m-1)*(fw-2*pad),FY=v=>fh-pad-v/(m-1)*(fh-2*pad);
+  f.clearRect(0,0,fw,fh);f.fillStyle=col('--dim');for(const pp of this.pts){f.beginPath();f.arc(FX(pp[0]),FY(pp[1]),2.6,0,7);f.fill()}
+  const n=Math.min(this.mul.length,Math.floor(e/0.7)%(this.mul.length+4));
+  f.strokeStyle=col('--te');f.globalAlpha=.5;f.lineWidth=1.5;f.beginPath();for(let j=0;j<n;j++){const pp=this.mul[j];j?f.lineTo(FX(pp[0]),FY(pp[1])):f.moveTo(FX(pp[0]),FY(pp[1]))}f.stroke();f.globalAlpha=1;
+  for(let j=0;j<n;j++){const pp=this.mul[j],last=j===n-1;f.fillStyle=last?col('--re'):col('--or');f.beginPath();f.arc(FX(pp[0]),FY(pp[1]),last?8:4.5,0,7);f.fill();
+    if(last||j===0){f.fillStyle=col('--ink');f.font='600 17px system-ui';f.fillText((j+1)+'G',FX(pp[0])+10,FY(pp[1])-8)}}
+}};
+
+const czn=v=>{const s=BigInt(Math.floor(v)).toString();return s.replace(/\B(?=(\d{3})+(?!\d))/g,' ')};
+A.brute={enter(t){this.t0=t},frame(t){const e=(t-this.t0)/1000,n=e*1e21;$('bfN').textContent=czn(n);
+  const pct=n/3.4e38*100;$('bfP').textContent=pct===0?'0 %':'0,'+'0'.repeat(Math.max(0,-Math.floor(Math.log10(pct))-1))+Math.round(pct/10**Math.floor(Math.log10(pct)))+' %'}};
+
+const active=new Set();
+const enter=s=>{const a=A[s.dataset.a];if(a&&a.enter)a.enter(performance.now())};
+const loop=t=>{for(const s of active){const a=A[s.dataset.a];if(a&&a.frame)a.frame(t)}requestAnimationFrame(loop)};
+requestAnimationFrame(loop);
+
+/* ---------- deck ---------- */
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const fit=()=>{const k=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform='translate(-50%,-50%) scale('+k+')'};
+const show=n=>{
+  i=Math.max(0,Math.min(N-1,n));
+  S.forEach((s,j)=>s.classList.toggle('on',j===i));
+  active.clear();if(mode==='deck'){active.add(S[i]);enter(S[i])}
+  $('pg').textContent=(i+1)+' / '+N;
+  $('bar').style.width=(100*i/(N-1))+'%';
+  $('ns').textContent='Slajd '+(i+1)+' / '+N;
+  $('ntm').textContent='· začít v '+S[i].dataset.t;
+  $('nt').innerHTML=nsrc[i]||'';
+  if(i>0&&t0===null)t0=Date.now();
+  try{if(location.hash!=='#s'+(i+1))history.replaceState(null,'','#s'+(i+1))}catch(e){}
+};
+setInterval(()=>{if(t0!==null){const e=(Date.now()-t0)/1000,c=$('clock');c.textContent=fmt(e);c.style.color=e>900?'#ef476f':e>780?'#ffd166':''}},1000);
+
+/* list mode for phones in portrait */
+const lw=$('lw');let io=null;
+const toList=()=>{lw.innerHTML='';S.forEach((s,j)=>{const w=document.createElement('div');w.className='w';const inn=document.createElement('div');inn.className='in';inn.appendChild(s);w.appendChild(inn);lw.appendChild(w);
+  const d=document.createElement('details');d.innerHTML='<summary>Poznámky ke slajdu '+(j+1)+'</summary><div class="nt">'+(nsrc[j]||'')+'</div>';lw.appendChild(d)});
+  sizeList();active.clear();
+  io=new IntersectionObserver(es=>{for(const e of es){const s=e.target.querySelector('.s');if(e.isIntersecting){if(!active.has(s)){active.add(s);enter(s)}}else active.delete(s)}},{threshold:.4});
+  lw.querySelectorAll('.w').forEach(w=>io.observe(w))};
+const sizeList=()=>{const W=lw.clientWidth||innerWidth-24,k=W/1280;lw.querySelectorAll('.w').forEach(w=>{w.style.height=(720*k)+'px';w.firstChild.style.transform='scale('+k+')'})};
+const toDeck=()=>{if(io){io.disconnect();io=null}const foot=stage.querySelector('.foot');S.forEach(s=>stage.insertBefore(s,foot));lw.innerHTML=''};
+const setMode=()=>{const m=innerWidth<760&&innerHeight>innerWidth?'list':'deck';
+  if(m===mode){m==='list'?sizeList():fit();return}
+  mode=m;document.body.classList.toggle('list',m==='list');
+  if(m==='list')toList();else{toDeck();fit();show(i)}};
+addEventListener('resize',setMode);
+
+const script=$('script');
+script.innerHTML='<h1>Scénář přednášky</h1><p class="t">S zavře · Ctrl+P vytiskne</p>'+S.map((s,j)=>'<h2>'+(j+1)+'. '+s.querySelector('h1,h2').textContent+'</h2><p class="t">začít v '+s.dataset.t+'</p>'+(nsrc[j]||'')).join('');
+
+const fs=()=>{try{const d=document,el=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}}catch(e){}};
+const typing=()=>{const a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')};
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(typing()){if(e.key==='Escape')document.activeElement.blur();if(!['PageDown','PageUp'].includes(e.key))return}
+  const k=e.key;
+  if(['ArrowRight','PageDown',' ','Enter','ArrowDown'].includes(k)){show(i+1);e.preventDefault()}
+  else if(['ArrowLeft','PageUp','Backspace','ArrowUp'].includes(k)){show(i-1);e.preventDefault()}
+  else if(k==='Home')show(0);else if(k==='End')show(N-1);
+  else if(k==='n'||k==='N')$('notes').classList.toggle('on');
+  else if(k==='f'||k==='F')fs();
+  else if(k==='s'||k==='S')script.classList.toggle('on');
+  else if(k==='r'||k==='R'){t0=Date.now();$('clock').textContent='0:00'}
+  else if(k==='Escape'){$('notes').classList.remove('on');script.classList.remove('on')}
+});
+const inter=el=>el.closest('button,input,a,label,.demo');
+$('vp').addEventListener('click',e=>{if(inter(e.target))return;show(e.clientX>innerWidth/3?i+1:i-1)});
+let tx=null,ty=null;
+$('vp').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;$('nav').classList.add('show')},{passive:true});
+$('vp').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){show(dx<0?i+1:i-1)}tx=null},{passive:true});
+$('bP').addEventListener('click',()=>show(i-1));
+$('bN').addEventListener('click',()=>show(i+1));
+$('bNo').addEventListener('click',()=>$('notes').classList.toggle('on'));
+$('bF').addEventListener('click',fs);
+
+const h=parseInt((location.hash.match(/^#s(\d+)$/)||[])[1]||'1',10);
+i=Math.max(0,Math.min(N-1,h-1));
+setMode();
+}
+</script>
+</body>
+</html>
