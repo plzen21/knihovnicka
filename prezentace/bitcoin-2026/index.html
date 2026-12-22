@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitcoin 2026 — rok v kostce</title>
+<meta name="description" content="Shrnutí roku 2026 ve světě bitcoinu pro Plzeňskou bitcoinovou komunitu: cena a nálada, regulace (EU, ČR, USA), technologie, těžba, bezpečnost a česká scéna.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0c10; --bg2:#12141b; --card:#161923; --line:#262a36;
+  --text:#eceef3; --muted:#9aa1b2; --dim:#6b7285;
+  --btc:#f7931a; --btc2:#ffb347; --red:#ff5a5f; --green:#3ddc97; --blue:#5aa9ff; --violet:#b48cff;
+  --sans:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow:hidden}
+#bg{position:fixed;inset:0;z-index:0}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:1}
+#stage{width:1600px;height:900px;position:relative;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;padding:56px 90px 78px;display:flex;flex-direction:column;justify-content:center;
+  opacity:0;visibility:hidden;transform:translateX(60px) scale(.985);
+  transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s linear .7s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.slide.prev{transform:translateX(-60px) scale(.985)}
+.r{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0) * 110ms + 250ms)}
+.active .r{opacity:1;transform:none}
+.r.z{transform:scale(.9)} .active .r.z{transform:none}
+
+.kicker{font-family:var(--mono);color:var(--btc);font-size:19px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:12px}
+h1{font-size:96px;line-height:1;font-weight:700;letter-spacing:-.02em}
+h2{font-size:54px;line-height:1.05;font-weight:700;letter-spacing:-.015em;margin-bottom:30px}
+h3{font-size:27px;font-weight:700;margin-bottom:10px}
+p,li{font-size:24px;line-height:1.42;color:#d7dae3}
+.muted{color:var(--muted)} .btc{color:var(--btc)} .red{color:var(--red)} .green{color:var(--green)} .blue{color:var(--blue)} .violet{color:var(--violet)}
+.mono{font-family:var(--mono)}
+.small{font-size:20px} .tiny{font-size:15px;color:var(--dim)}
+.grid{display:grid;gap:24px}
+.g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:18px;padding:26px 28px;position:relative}
+.card.hl{border-color:rgba(247,147,26,.5);box-shadow:0 0 0 1px rgba(247,147,26,.15),0 20px 60px -30px rgba(247,147,26,.5)}
+.card ul{list-style:none} .card li{padding-left:24px;position:relative;margin:8px 0;font-size:21px;line-height:1.38}
+.card li::before{content:"";position:absolute;left:0;top:.6em;width:9px;height:9px;border-radius:2px;background:var(--btc);transform:rotate(45deg)}
+.card li.neg::before{background:var(--red)} .card li.pos::before{background:var(--green)} .card li.neu::before{background:var(--blue)}
+.tag{display:inline-block;font-family:var(--mono);font-size:15px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-right:8px}
+.tag.o{border-color:rgba(247,147,26,.6);color:var(--btc)}
+.big{font-family:var(--mono);font-weight:700;font-size:60px;line-height:1;letter-spacing:-.02em}
+.g4 .big{font-size:48px;white-space:nowrap}
+.label{font-size:19px;color:var(--muted);margin-top:10px;line-height:1.35}
+.foot{position:absolute;left:90px;right:90px;bottom:28px;font-size:14px;color:var(--dim);font-family:var(--mono)}
+.tight h2{margin-bottom:20px} .tight .card li{font-size:19px;margin:6px 0} .tight .card{padding:22px 24px} .tight h3{font-size:24px}
+
+/* glossary terms + tooltip */
+.term{border-bottom:2px dotted rgba(255,179,71,.75);cursor:help;transition:background .2s}
+.term:hover,.term.on{background:rgba(247,147,26,.14);border-radius:4px}
+.ihint{font-family:var(--mono);font-size:14px;color:var(--dim)}
+#tip{position:fixed;z-index:20;max-width:460px;background:#171a24;border:1px solid rgba(247,147,26,.55);border-radius:14px;padding:16px 18px;
+  box-shadow:0 24px 70px -20px rgba(0,0,0,.8),0 0 0 1px rgba(247,147,26,.12);opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s;pointer-events:none}
+#tip.show{opacity:1;transform:none}
+#tip b{display:block;color:var(--btc);font-size:17px;margin-bottom:6px;font-family:var(--mono)}
+#tip span{display:block;color:#dfe2ea;font-size:16px;line-height:1.45}
+#tip.pinned{pointer-events:auto}
+#tip .x{position:absolute;right:10px;top:6px;color:var(--dim);cursor:pointer;font-size:16px;display:none}
+#tip.pinned .x{display:block}
+
+/* title */
+.title-wrap{margin:auto 0}
+.title-wrap h1{font-size:150px}
+.yr{background:linear-gradient(90deg,var(--btc),var(--btc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{font-size:33px;color:var(--muted);margin-top:26px;max-width:880px}
+.coin{position:absolute;right:120px;top:190px;width:400px;height:400px}
+.coin .disc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffc76b,#f7931a 45%,#b85f00 100%);
+  box-shadow:0 0 120px rgba(247,147,26,.35),inset 0 -20px 40px rgba(0,0,0,.25);animation:spin 9s ease-in-out infinite;display:flex;align-items:center;justify-content:center}
+.coin .disc span{font-size:250px;font-weight:700;color:#fff;transform:rotate(14deg);text-shadow:0 6px 20px rgba(0,0,0,.25)}
+@keyframes spin{0%,100%{transform:rotateY(0) translateY(0)}50%{transform:rotateY(180deg) translateY(-14px)}}
+
+.divider .num{font-family:var(--mono);font-size:220px;font-weight:700;color:transparent;-webkit-text-stroke:2px rgba(247,147,26,.55);line-height:.9}
+.divider h1{font-size:120px;margin-top:10px}
+.divider p{font-size:30px;color:var(--muted);margin-top:22px;max-width:1100px}
+
+/* chart */
+#priceChart{width:100%;height:600px}
+#priceChart .ln{fill:none;stroke:var(--btc);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+#priceChart .area{fill:url(#ga);opacity:0;transition:opacity 1.2s ease 1.6s}
+.active #priceChart .area{opacity:1}
+#priceChart .ax{stroke:var(--line);stroke-width:1}
+#priceChart text{fill:var(--dim);font-family:var(--mono);font-size:15px}
+#priceChart .ann{opacity:0;transition:opacity .5s ease}
+#priceChart .ann.on{opacity:1}
+#priceChart .ann text{fill:var(--text);font-size:16px;font-family:var(--sans)}
+#priceChart .ann .v{fill:var(--btc);font-family:var(--mono);font-weight:700}
+#priceChart .hit{cursor:pointer}
+#priceChart .hit:hover .dot,#priceChart .hit.on .dot{fill:var(--btc)}
+#priceChart .ib{fill:var(--btc2);font-family:var(--mono);font-size:13px}
+
+/* gauge */
+.gauge{width:520px;height:300px}
+.gauge text{font-family:var(--mono)}
+#needle{transform-origin:280px 290px;transform:rotate(-90deg);transition:transform 2.6s cubic-bezier(.3,1.4,.4,1) .4s}
+
+/* timeline */
+.tl{position:relative;padding-left:46px}
+.tl::before{content:"";position:absolute;left:14px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--btc),rgba(247,147,26,.1))}
+.tl .it{position:relative;margin-bottom:18px}
+.tight .tl .it{margin-bottom:10px}.tight .tl .t{font-size:19px}.tight .tl .d{font-size:15px}
+.tl .it::before{content:"";position:absolute;left:-40px;top:8px;width:16px;height:16px;border-radius:4px;background:var(--bg);border:2px solid var(--btc);transform:rotate(45deg)}
+.tl .it.hot::before{background:var(--btc);box-shadow:0 0 18px var(--btc)}
+.tl .d{font-family:var(--mono);color:var(--btc);font-size:17px}
+.tl .t{font-size:21px;line-height:1.35;color:#dfe2ea}
+
+/* bars */
+.bars{display:flex;align-items:flex-end;gap:14px;height:300px;padding-top:20px;border-bottom:1px solid var(--line)}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.bar i{display:block;width:100%;border-radius:8px 8px 0 0;background:linear-gradient(180deg,var(--btc2),var(--btc));height:0;transition:height 1.2s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0)*90ms + 300ms)}
+.bar i.red{background:linear-gradient(180deg,#ff8a8d,var(--red))}
+.bar i.blue{background:linear-gradient(180deg,#9ccaff,var(--blue))}
+.bar i.grey{background:linear-gradient(180deg,#5b6275,#394052)}
+.bar b{font-family:var(--mono);font-size:15px;color:var(--muted);margin-bottom:6px;opacity:0;transition:opacity .4s ease calc(var(--d,0)*90ms + 1200ms);white-space:nowrap}
+.active .bar b{opacity:1}
+.bar span{font-family:var(--mono);font-size:14px;color:var(--dim);position:absolute;bottom:-28px;white-space:nowrap}
+
+/* horizontal bars */
+.hbar{display:grid;grid-template-columns:230px 1fr 120px;align-items:center;gap:14px;margin:12px 0}
+.hbar .n{font-size:19px;color:#dfe2ea}
+.hbar .tr{height:26px;background:#1d2130;border-radius:8px;overflow:hidden}
+.hbar .tr i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,var(--btc),var(--btc2));transition:width 1.4s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0)*120ms + 400ms)}
+.hbar .tr i.blue{background:linear-gradient(90deg,var(--blue),#9ccaff)} .hbar .tr i.red{background:linear-gradient(90deg,var(--red),#ff8a8d)} .hbar .tr i.grey{background:#454c60}
+.hbar .v{font-family:var(--mono);font-size:19px;text-align:right}
+
+.meter{height:16px;border-radius:999px;background:#202431;overflow:hidden;margin-top:12px}
+.meter i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--btc),var(--btc2));transition:width 1.6s cubic-bezier(.2,.8,.2,1) .6s}
+
+/* address table */
+.addr{width:100%;border-collapse:collapse}
+.addr td,.addr th{padding:11px 14px;border-bottom:1px solid var(--line);font-size:19px;text-align:left;vertical-align:top}
+.addr th{font-family:var(--mono);font-size:14px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.addr td.m{font-family:var(--mono);color:var(--btc2);white-space:nowrap}
+.addr .risk{display:inline-block;font-family:var(--mono);font-size:14px;padding:3px 10px;border-radius:999px}
+.risk.hi{background:rgba(255,90,95,.15);color:var(--red)} .risk.mid{background:rgba(255,209,102,.12);color:#ffd166} .risk.lo{background:rgba(61,220,151,.12);color:var(--green)}
+
+/* terminal */
+.term-win{background:#0d0f15;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-family:var(--mono)}
+.term-win .bar0{display:flex;gap:8px;padding:10px 14px;background:#151822;border-bottom:1px solid var(--line);align-items:center}
+.term-win .bar0 i{width:12px;height:12px;border-radius:50%;background:#3a3f50;display:block}
+.term-win .bar0 em{font-style:normal;color:var(--dim);font-size:14px;margin-left:8px}
+.term-win pre{padding:16px 18px;font-size:16.5px;line-height:1.55;color:#cfd3dc;white-space:pre-wrap}
+.term-win .c{color:var(--btc2)} .term-win .g{color:var(--green)} .term-win .k{color:var(--dim)}
+
+/* flow */
+.flow{display:flex;align-items:center;gap:14px}
+.flow .box{flex:1;background:#161a25;border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-align:center}
+.flow .box b{display:block;font-size:20px;margin-bottom:4px} .flow .box span{font-size:16px;color:var(--muted)}
+.flow .arr{color:var(--btc);font-size:30px;flex:none}
+.flow .box.o{border-color:rgba(247,147,26,.55)}
+
+/* qr */
+.qr{background:#fff;padding:14px;border-radius:14px;width:220px;height:220px}
+.qr svg{width:100%;height:100%;display:block}
+.opbig{font-size:110px;line-height:.95;font-weight:700;letter-spacing:-.03em}
+
+/* ui */
+#progress{position:fixed;left:0;top:0;height:4px;background:linear-gradient(90deg,var(--btc),var(--btc2));width:0;transition:width .5s ease;z-index:6}
+#counter{position:fixed;right:22px;bottom:16px;font-family:var(--mono);font-size:14px;color:var(--dim);z-index:6}
+#nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;z-index:6;opacity:.25;transition:opacity .3s}
+#nav:hover{opacity:1}
+#nav button{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);font-family:var(--mono);font-size:16px;padding:6px 14px;border-radius:10px;cursor:pointer}
+#nav button:hover{border-color:var(--btc);color:var(--btc)}
+#hint{position:fixed;left:22px;bottom:16px;font-family:var(--mono);font-size:13px;color:var(--dim);z-index:6}
+a{color:var(--btc2);text-decoration:none} a:hover{text-decoration:underline}
+.src{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 40px}
+.src ul{list-style:none}
+.src li{font-size:17px;line-height:1.45;color:var(--muted);margin-bottom:5px;list-style:none}
+.src h3{font-size:20px;color:var(--btc);margin:0 0 8px}
+.ticker{font-family:var(--mono);font-size:18px;color:var(--muted);white-space:nowrap;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin-top:auto}
+.ticker div{display:inline-block;animation:tick 50s linear infinite}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+html.calm *{animation:none!important;transition-duration:.01ms!important;transition-delay:0ms!important}
+#toast{position:fixed;left:50%;top:22px;transform:translateX(-50%) translateY(-20px);background:#171a24;border:1px solid rgba(247,147,26,.55);border-radius:12px;padding:10px 18px;font-family:var(--mono);font-size:15px;color:var(--text);z-index:30;opacity:0;transition:opacity .3s,transform .3s!important;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="progress"></div>
+<div id="viewport"><div id="stage">
+
+<!-- ============ 1 TITLE ============ -->
+<section class="slide" data-title="Úvod">
+  <div class="title-wrap">
+    <div class="kicker r">Plzeňská bitcoinová komunita · prosinec 2026</div>
+    <h1 class="r" style="--d:1">Bitcoin <span class="yr">2026</span></h1>
+    <p class="subtitle r" style="--d:2">Rok, kdy cena spadla na polovinu, regulace začala platit naostro a&nbsp;vývojáři vyhlásili kvantovou pohotovost.</p>
+    <div class="r" style="--d:3;margin-top:40px"><span class="tag o">cena &amp; nálada</span><span class="tag o">regulace</span><span class="tag o">technologie</span><span class="tag o">česká scéna</span><span class="tag o">bezpečnost</span></div>
+  </div>
+  <div class="coin r z" style="--d:2"><div class="disc"><span>₿</span></div></div>
+  <div class="foot">Stav k 19. 12. 2026 · ← → mezerník · F = celá obrazovka · A = animace zap/vyp · <span class="term" data-tip="Vysvětlivky|Podtržené pojmy a body v grafu mají detail. Najeďte myší, nebo klikněte či ťukněte (klik detail připíchne, Esc ho zavře).">podtržené = detail</span></div>
+</section>
+
+<!-- ============ 2 NUMBERS ============ -->
+<section class="slide" data-title="Rok v číslech">
+  <div class="kicker r">Rok v číslech</div>
+  <h2 class="r" style="--d:1">Od 97 tisíc k 41 tisícům</h2>
+  <div class="grid g4">
+    <div class="card r" style="--d:2"><div class="big"><span class="count" data-to="87500" data-pre="$">0</span></div><div class="label">cena 1. ledna 2026</div></div>
+    <div class="card r" style="--d:3"><div class="big green"><span class="count" data-to="97861" data-pre="$">0</span></div><div class="label">roční maximum · 14. ledna</div></div>
+    <div class="card r" style="--d:4"><div class="big red"><span class="count" data-to="40800" data-pre="~$">0</span></div><div class="label">roční minimum · 5. prosince<br>nejníž od začátku 2024</div></div>
+    <div class="card hl r" style="--d:5"><div class="big btc"><span class="count" data-to="44400" data-pre="~$">0</span></div><div class="label">18. prosince · cca −49&nbsp;% za rok, −65&nbsp;% od <span class="term" data-tip="ATH|All-time high, historické maximum. Bitcoin ho dosáhl v říjnu 2025 kolem 126 000 $.">ATH</span></div></div>
+    <div class="card r" style="--d:6"><div class="big red"><span class="count" data-to="5" data-pre="&gt;$" data-suf=" mld">0</span></div><div class="label">čistý odliv ze spotových <span class="term" data-tip="Spotové BTC ETF|Burzovně obchodované fondy v USA, které drží skutečné bitcoiny (např. IBIT od BlackRocku). Investor koupí akcii fondu jako běžnou akcii. Spuštěny v lednu 2024.">BTC ETF</span>, první rok s odlivem</div></div>
+    <div class="card r" style="--d:7"><div class="big red"><span class="count" data-to="4">0</span><span class="muted" style="font-size:28px">/100</span></div><div class="label">Fear &amp; Greed (CoinMarketCap) 4.&nbsp;12., historické minimum</div></div>
+    <div class="card r" style="--d:8"><div class="big"><span class="count" data-to="853500">0</span></div><div class="label">BTC drží Strategy (Saylor), přes 4&nbsp;% všech 21&nbsp;mil.</div></div>
+    <div class="card r" style="--d:9"><div class="big"><span class="count" data-to="980" data-suf=" EH/s">0</span></div><div class="label"><span class="term" data-tip="Hashrate|Celkový výpočetní výkon těžařů. EH/s = exahash za sekundu, 10^18 pokusů o nalezení bloku každou sekundu.">hashrate</span>: první meziroční pokles od roku 2021</div></div>
+  </div>
+  <div class="foot">Zdroje: BTCC, Theta Capital, Fortune, CoinDesk, The Block, CoinMarketCap, Strategy 8‑K, Simple Mining</div>
+</section>
+
+<!-- ============ 3 PRICE CHART ============ -->
+<section class="slide" data-title="Cena" data-chart="1">
+  <div class="kicker r">Cena</div>
+  <h2 class="r" style="--d:1;margin-bottom:4px">Dvě vlny výprodeje, jedno léto naděje</h2>
+  <p class="ihint r" style="--d:1;margin-bottom:6px">ⓘ najeďte na bod v grafu nebo na něj klikněte, zobrazí se, co se tehdy dělo</p>
+  <svg id="priceChart" viewBox="0 0 1420 600" preserveAspectRatio="none" class="r" style="--d:1">
+    <defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f7931a" stop-opacity=".35"/><stop offset="1" stop-color="#f7931a" stop-opacity="0"/></linearGradient></defs>
+    <g id="axes"></g><path class="area" id="pArea"/><path class="ln" id="pLine"/><g id="anns"></g>
+  </svg>
+  <div class="foot">Orientační průběh podle klíčových bodů (BTCC, Fortune, The Block, ForkLog, CoinEdition); hodnoty se mezi zdroji mírně liší. USD.</div>
+</section>
+
+<!-- ============ 4 DRIVERS ============ -->
+<section class="slide tight" data-title="Proč dolů">
+  <div class="kicker r">Proč cena padala</div>
+  <h2 class="r" style="--d:1">Dražší peníze, odliv z ETF a šoky</h2>
+  <div class="grid g3">
+    <div class="card r" style="--d:2"><h3>🏦 Sazby šly nahoru</h3>
+      <div class="hbar" style="grid-template-columns:120px 1fr 110px;margin-top:14px"><span class="n mono" style="font-size:16px">do 16. 9.</span><span class="tr"><i class="grey" data-w="83"></i></span><span class="v" style="font-size:16px">3,50–3,75</span></div>
+      <div class="hbar" style="grid-template-columns:120px 1fr 110px"><span class="n mono" style="font-size:16px">16. 9.</span><span class="tr"><i data-w="89"></i></span><span class="v" style="font-size:16px">3,75–4,00</span></div>
+      <div class="hbar" style="grid-template-columns:120px 1fr 110px"><span class="n mono" style="font-size:16px">prosinec</span><span class="tr"><i class="red" data-w="95"></i></span><span class="v" style="font-size:16px">4,00–4,25</span></div>
+      <ul>
+      <li class="neg">Fed pod novým předsedou <span class="term" data-tip="Kevin Warsh|Bývalý guvernér Fedu, do čela centrální banky ho jmenoval Donald Trump. Září 2026 bylo jeho první zvýšení sazeb a první vůbec od července 2023 (hlasování 12:0).">Kevinem Warshem</span> zvýšil sazby poprvé od roku 2023</li>
+      <li class="neg">Inflaci táhla válka s Íránem a dražší energie</li>
+      <li class="neg">Sazby zvedalo i Japonsko a další centrální banky</li></ul></div>
+    <div class="card r" style="--d:3"><h3>📉 Odliv z ETF</h3><ul>
+      <li class="neg"><b>Červen −4,5 mld $:</b> <span class="term" data-tip="Červen 2026|Analytici mluvili o rotaci kapitálu kvůli makru a historickému IPO SpaceX, které odsálo peníze z rizikových aktiv. Od 15. 5. do 3. 6. odtékaly peníze 13 dní v řadě, nejdelší série od spuštění ETF. IBIT sám −3,55 mld $.">rotace kapitálu a IPO SpaceX</span></li>
+      <li class="neg"><b>Listopad −6,2 mld $:</b> <span class="term" data-tip="Listopad 2026|Inflace nad očekáváním (jádrová PCE 3,3 %) a sázky na další zvýšení sazeb v prosinci. K tomu rekordní hacky a obavy z AI a kvant. IBIT −5,24 mld $, aktiva ETF −27 % za měsíc.">inflace, sazby, hacky a AI</span></li>
+      <li class="neg">Bitcoin se choval jako riziková akcie: podle analýz zachytil skoro všechny poklesy Nasdaqu, ale skoro žádné růsty</li>
+      <li class="neu"><span class="term" data-tip="Nižší volatilita: dobrá zpráva?|Spíš znak dospívání: víc institucí, ETF a opcí tlumí výkyvy. Neznamená to ale vyšší cenu ani bezpečí. Začátkem prosince volatilita naopak vystřelila na rekord (index BVIV 146 %).">Volatilita</span> byla po většinu roku nižší než u velkých tech akcií</li></ul></div>
+    <div class="card r" style="--d:4"><h3>⚡ Šoky</h3><ul>
+      <li class="neg">6. 2. flash crash na 60k (likvidace páky)</li>
+      <li class="neg">15. 9. krach zákona CLARITY v Senátu USA</li>
+      <li class="neg">29. 10. hack Binance za 6,3 mld $</li>
+      <li class="neg">2.–5. 12. AI a kvantová panika: −28&nbsp;% za tři dny</li></ul>
+      <p class="small muted" style="margin-top:12px">„Věštci“ mezitím škrtali cíle: viz další slide 🙂</p></div>
+  </div>
+  <div class="foot">Zdroje: Fortune, Morningstar, Fox Business (Fed 16. 9.), The Block, InvestmentNews, CoinMarketCap, CoinDesk, BTCC</div>
+</section>
+
+<!-- ============ 5 ORACLES ============ -->
+<section class="slide tight" data-title="Věštci">
+  <div class="kicker r">Predikce vs. realita</div>
+  <h2 class="r" style="--d:1">Kolik bude bitcoin stát na konci roku 2026?</h2>
+  <div class="grid" style="grid-template-columns:1.25fr .75fr;gap:34px;align-items:center">
+    <div class="card r" style="--d:2"><h3><span class="term" data-tip="Standard Chartered|Velká britská banka. Její šéf výzkumu digitálních aktiv Geoff Kendrick patří k nejcitovanějším „bitcoinovým býkům“ z Wall Street. Jeho cíl pro konec roku 2026 se během roku několikrát snížil.">Standard Chartered</span>: cíl pro konec 2026</h3>
+      <div class="bars" style="height:280px">
+        <div class="bar" style="--d:0"><b>300k</b><i data-h="100" class="grey"></i><span>původně</span></div>
+        <div class="bar" style="--d:1"><b>150k</b><i data-h="50" class="blue"></i><span>12/2025</span></div>
+        <div class="bar" style="--d:2"><b>100k</b><i data-h="33" class="blue"></i><span>12. 2.</span></div>
+        <div class="bar" style="--d:3"><b>„málo?“</b><i data-h="33" class="blue"></i><span>21. 8.</span></div>
+        <div class="bar" style="--d:4"><b>60k</b><i data-h="20" class="blue"></i><span>4. 12.</span></div>
+        <div class="bar" style="--d:5"><b>~44k</b><i data-h="15"></i><span>realita</span></div>
+      </div>
+      <p class="tiny" style="margin-top:38px">V srpnu Kendrick psal, že cíl 100k může být „příliš nízký“. V prosinci ho snížil na 60k a cíl pro rok 2030 z 500k na 250k.</p></div>
+    <div>
+      <div class="card r" style="--d:3"><ul>
+        <li><b>Citi</b> (1. 7.): 12měsíční výhled BTC 81,8k, cíl akcie MSTR snížen z 260 na 136 $</li>
+        <li><b>Saylor</b> na BTC Prague (12. 6.): scénář vrcholu až 7 mil. $ za BTC</li>
+        <li><b><span class="term" data-tip="Kevin O’Leary|Kanadský investor a TV osobnost z pořadu Shark Tank („Mr. Wonderful“). V roce 2019 nazval bitcoin „odpadem“, později ho kupoval. Letos varoval, že kvůli kvantovým obavám čeká bitcoin „pomalé klesání“, a zároveň mluví o 1 mil. $, pokud se kvantová hrozba vyřeší.">Kevin O’Leary</span>:</b> „pomalé klesání“ i 1 mil. $, podle kvant</li></ul></div>
+      <div class="card hl r z" style="--d:5;margin-top:20px;text-align:center"><p style="font-size:26px"><b>Nikdo neví, kam půjde cena.</b><br><span class="muted small">Čtěte je pro zábavu, ne jako návod.</span></p></div>
+    </div>
+  </div>
+  <div class="foot">Zdroje: The Block (4. 12. a 12. 2.), Cointelegraph (21. 8.), Bloomberg (12/2025), StreetInsider/Investing.com (Citi), Crypto Briefing, Benzinga, Decrypt</div>
+</section>
+
+<!-- ============ 6 SENTIMENT ============ -->
+<section class="slide tight" data-title="Nálada" data-gauge="1">
+  <div class="kicker r">Nálada na trhu</div>
+  <h2 class="r" style="--d:1">Extrémní strach jako nový normál</h2>
+  <div class="grid" style="grid-template-columns:.9fr 1.1fr;gap:34px;align-items:center">
+    <div class="r z" style="--d:2;text-align:center">
+      <svg class="gauge" viewBox="0 0 560 320">
+        <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#ff5a5f"/><stop offset=".5" stop-color="#ffd166"/><stop offset="1" stop-color="#3ddc97"/></linearGradient></defs>
+        <path d="M40 290 A240 240 0 0 1 520 290" fill="none" stroke="url(#gg)" stroke-width="34" stroke-linecap="round" opacity=".9"/>
+        <g id="needle"><line x1="280" y1="290" x2="280" y2="80" stroke="#eceef3" stroke-width="6" stroke-linecap="round"/><circle cx="280" cy="290" r="16" fill="#eceef3"/></g>
+        <text x="40" y="318" fill="#9aa1b2" font-size="16">0 strach</text><text x="520" y="318" fill="#9aa1b2" font-size="16" text-anchor="end">chamtivost 100</text>
+        <text x="280" y="230" text-anchor="middle" fill="#ff5a5f" font-size="64" font-weight="700">4</text>
+      </svg>
+      <p class="muted small">CoinMarketCap Fear &amp; Greed, 4.&nbsp;12.&nbsp;2026</p>
+      <div class="card" style="margin-top:16px;text-align:left"><h3 style="font-size:21px">Co ty indexy měří?</h3><ul>
+        <li><b>Alternative.me</b> (od 2018): volatilita, objem a momentum, sociální sítě, dominance BTC a Google Trends → 0–100</li>
+        <li><b>CoinMarketCap</b>: vlastní index z cenové dynamiky, volatility, poměru opcí a zůstatků stablecoinů</li></ul></div>
+    </div>
+    <div>
+      <div class="tl">
+        <div class="it r" style="--d:3"><div class="d">6. 2.</div><div class="t">Alternative.me na <b>5</b>, tehdy historické dno (níž než při Lune, COVIDu i FTX)</div></div>
+        <div class="it r" style="--d:4"><div class="d">jaro</div><div class="t">Alternative.me přes 60 dní v kuse pod 10, nejdelší série v historii</div></div>
+        <div class="it r" style="--d:5"><div class="d">28. 11.</div><div class="t">CoinMarketCap 10; za rok už 154 dní „extrémního strachu“</div></div>
+        <div class="it hot r" style="--d:6"><div class="d">4. 12.</div><div class="t">CoinMarketCap na <b>4</b>, nové historické minimum; volatilita BVIV na rekordních 146&nbsp;%</div></div>
+        <div class="it r" style="--d:7"><div class="d">5.–14. 12.</div><div class="t">Alternative.me 10 dní v řadě pod 10 (14. 12. na hodnotě 6)</div></div>
+      </div>
+      <div class="card r" style="--d:8;margin-top:6px"><p class="small"><b class="btc">Pro kontext:</b> po extrémním strachu přišly historicky smíšené výsledky. Spolehlivý signál to není, ukazuje jen, že dav bývá nejhlasitější na extrémech.</p></div>
+    </div>
+  </div>
+  <div class="foot">Zdroje: Alternative.me a CoinMarketCap přes Crypto Briefing, CoinGabbar, Phemex, Yahoo Finance, 24/7 Wall St.</div>
+</section>
+
+<!-- ============ 7 STRATEGY ============ -->
+<section class="slide tight" data-title="Strategy & ETF">
+  <div class="kicker r">Instituce a firmy</div>
+  <h2 class="r" style="--d:1">Strategy: jak funguje Saylorova mašina</h2>
+  <div class="flow r" style="--d:2;margin-bottom:22px">
+    <div class="box"><b>Investoři</b><span>kupují akcie MSTR a prioritní akcie (STRC, STRK, STRD…)</span></div><div class="arr">→</div>
+    <div class="box o"><b>Strategy</b><span>získané peníze → nákup BTC; dolarová rezerva na dividendy</span></div><div class="arr">→</div>
+    <div class="box"><b>853 500 BTC</b><span>průměrná nákupní cena 75 392 $ → dnes papírová ztráta ~25 mld $</span></div>
+  </div>
+  <div class="grid g2">
+    <div class="card r" style="--d:3"><h3>Co je STRC a proč ji kupují zpět</h3><ul>
+      <li><span class="term" data-tip="Prioritní akcie (preferred stock)|Nemají hlasovací práva, ale mají přednostní nárok na dividendu. Pro firmu je to dluh bez splatnosti: dividendy musí platit pořád.">Prioritní akcie</span> „Stretch“ s proměnlivou dividendou ~12&nbsp;% ročně, má se držet kolem 100 $</li>
+      <li class="neg">Od poloviny května je pod 100 $ (dočasně kolem 85 $). Firma přiznala, že jich za optimismu vydala příliš.</li>
+      <li><span class="term" data-tip="Zpětný odkup (buyback)|Firma kupuje na trhu zpět své vlastní cenné papíry a ruší je. U STRC pod 100 $ tím levněji snižuje budoucí povinné dividendy a podpírá jejich cenu.">Zpětný odkup</span> pod 100 $ = levnější zbavení se drahých dividend</li>
+      <li class="neu">Proč vás to zajímá: peníze jdou na odkupy místo nákupu BTC. Od 1. 10. do 6. 12. <b>2,02 mld $ na STRC</b> a jen 378 mil. $ na bitcoin.</li></ul></div>
+    <div class="card r" style="--d:4"><h3>Konec mýtu „nikdy neprodáme“</h3><ul>
+      <li class="neg">Květen: <b>první prodej BTC od roku 2022</b> (32 BTC), na výplatu dividend</li>
+      <li class="neu">Dolarová rezerva krytá prodejem akcií MSTR pokrývá dividendy na víc než rok</li>
+      <li class="neg">Treasury firmy obecně: v září jen 4 z 20 největších obchodovaly nad hodnotou svého krypta</li>
+      <li class="neg">Spotová ETF: první rok s čistým odlivem (−5 až −6 mld $), po dvou letech přílivu (+35 a +21 mld $)</li></ul></div>
+  </div>
+  <div class="foot">Zdroje: The Block (13. 12.), Cryptonomist, Crypto Briefing, StreetInsider, Strategy 8‑K, 24/7 Wall St., Theta Capital, CoinDesk/SoSoValue</div>
+</section>
+
+<!-- ============ 8 DIVIDER REG ============ -->
+<section class="slide divider" data-title="Regulace">
+  <div class="num r">01</div>
+  <h1 class="r" style="--d:1">Regulace</h1>
+  <p class="r" style="--d:2">Evropa přepnula z přechodného období na ostrý provoz, finanční úřad od ledna sbírá data o vašich obchodech a USA zakoply o vlastní zákon.</p>
+</section>
+
+<!-- ============ 9 MICA ============ -->
+<section class="slide tight" data-title="MiCA">
+  <div class="kicker r">Evropská unie · MiCA</div>
+  <h2 class="r" style="--d:1">1. července 2026: bez licence ani krok</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:28px">
+    <div class="card r" style="--d:2"><h3>Licence <span class="term" data-tip="CASP|Crypto-Asset Service Provider, poskytovatel služeb souvisejících s kryptoaktivy: burzy, směnárny, úschova (custody), brokeři, převody. Licenci podle MiCA vydává národní regulátor (u nás ČNB) a platí v celé EU.">CASP</span> k 1. 7. 2026</h3>
+      <div class="hbar" style="--d:0"><span class="n">🇩🇪 Německo</span><span class="tr"><i data-w="100" style="--d:0"></i></span><span class="v">57</span></div>
+      <div class="hbar"><span class="n">🇫🇷 Francie</span><span class="tr"><i data-w="46" style="--d:1"></i></span><span class="v">26</span></div>
+      <div class="hbar"><span class="n">🇨🇿 Česko</span><span class="tr"><i class="blue" data-w="19" style="--d:2"></i></span><span class="v btc">11</span></div>
+      <div class="hbar"><span class="n">🇵🇱 Polsko</span><span class="tr"><i class="grey" data-w="0" style="--d:3"></i></span><span class="v">0</span></div>
+      <p class="small" style="margin-top:12px">Česko: <b>251 žádostí</b> → 11 licencí. Hodně žadatelů, málo schválených, „evropský extrém“. EU celkem ~244 licencí k uzávěrce, koncem září ~360 v <span class="term" data-tip="Registr ESMA|ESMA je Evropský orgán pro cenné papíry a trhy. Vede centrální veřejný registr všech licencovaných CASP v EU, kde si každou firmu ověříte.">registru ESMA</span>.</p></div>
+    <div>
+      <div class="card r" style="--d:3"><h3>Co platí prakticky</h3><ul>
+        <li>Kdo v EU nabízí kryptoslužby, musí mít licenci. Přechodné období se neprodlužovalo.</li>
+        <li>Licence z jedné země platí v celé EU (pas)</li>
+        <li class="neg">Firmy bez licence musely skončit a klienty vypořádat</li>
+        <li class="neg">Delisting „nevyhovujících“ stablecoinů (např. USDT na Anycoinu)</li></ul></div>
+      <div class="card r" style="--d:4;margin-top:18px"><h3>Co licence <span class="red">ne</span>znamená</h3><ul>
+        <li class="neg">Žádný garanční fond, krypto u burzy není pojištěné jako vklad</li>
+        <li class="neu">Vlastní úschovu (self-custody) MiCA nereguluje</li></ul></div>
+    </div>
+  </div>
+  <div class="foot">Zdroje: ČNB, Kurzy.cz, e15, Cointribune, CMO Intern (registr ESMA), Forbes CZ</div>
+</section>
+
+<!-- ============ 10 PRIVACY / NON-KYC ============ -->
+<section class="slide tight" data-title="Soukromí">
+  <div class="kicker r">Prakticky · pro nás paranoidní</div>
+  <h2 class="r" style="--d:1">Co se zhoršilo pro soukromí a co zůstává</h2>
+  <div class="grid g2">
+    <div class="card r" style="--d:2"><h3 class="red">Nákup na burze nebo ve směnárně</h3><ul>
+      <li class="neg"><b>KYC vždy</b> u licencovaných firem (doklad, často i původ peněz)</li>
+      <li class="neg"><span class="term" data-tip="Travel Rule (nařízení EU 2023/1113)|Platí od 30. 12. 2024. U převodu přes 1 000 € na vaši vlastní peněženku musí poskytovatel ověřit, že ji ovládáte (podpis zprávy, screenshot apod.). Údaje o odesílateli a příjemci putují s převodem.">Travel Rule</span>: výběr na vlastní peněženku přes 1 000 € vyžaduje doložit, že je vaše</li>
+      <li class="neg"><b>DAC8</b> od 1. 1. 2026: finanční úřad dostane roční součty vašich nákupů, prodejů i výběrů na vlastní peněženky (detail na dalším slidu)</li>
+      <li class="neg">Výběr z burzy navždy spojí vaši identitu s adresou na blockchainu</li>
+      <li class="neg"><span class="term" data-tip="Wallet of Satoshi|Oblíbená Lightning peněženka. Od přelomu roku 2026 v EU vypnula úschovní (custodial) režim, protože úschova pro ostatní vyžaduje licenci CASP podle MiCA. K tlaku přispěla i pravidla DAC8. Zůstal jen self-custody režim.">Wallet of Satoshi</span> vypnula v EU úschovní režim, hlavně kvůli MiCA (úschova = licence), částečně i DAC8</li></ul></div>
+    <div class="card r" style="--d:3"><h3 class="green">Co zůstává bez KYC</h3><ul>
+      <li class="pos"><b>P2P mezi lidmi:</b> <span class="term" data-tip="Vexl|Česká aplikace (vznikla v okruhu SatoshiLabs) pro P2P obchod s bitcoinem bez KYC. Nabídky vidíte jen od kontaktů a jejich kontaktů, Vexl neukládá osobní data a nedrží peníze. Licenci MiCA nemá, protože nic neprovozuje za vás.">Vexl</span>, Bisq, RoboSats, Peach, Hodl Hodl</li>
+      <li class="pos">Self-custody peněženky a převody mezi nimi DAC8 ani MiCA nereportují</li>
+      <li class="pos">Výdělek v BTC, těžba, meetupy</li>
+      <li class="neu"><b>Bezpečnost P2P:</b> komunita letos hlásila přepadení při hotovostním obchodu v Brně. Potkávejte se na veřejných místech a ne s velkými částkami.</li>
+      <li class="neu">Bez KYC neznamená bez daní. Daňová povinnost platí stejně.</li>
+      <li class="neg">Od 10. 7. 2027 <b>AMLR</b>: konec anonymních účtů u všech regulovaných poskytovatelů</li></ul></div>
+  </div>
+  <div class="foot">Zdroje: Banky.cz, crypto.news, Cryptonews, CoinCharge, Crypto Times, Finex.cz, Bitcoin Magazine, Nostr (Hynek). Nejde o právní ani daňové poradenství.</div>
+</section>
+
+<!-- ============ 11 DAC8 ============ -->
+<section class="slide tight" data-title="DAC8">
+  <div class="kicker r">DAC8 · velké téma</div>
+  <h2 class="r" style="--d:1">Finanční úřad uvidí vaše krypto obchody</h2>
+  <div class="grid g3">
+    <div class="card hl r" style="--d:2"><h3>Kdo a co hlásí</h3><ul>
+      <li>Burzy a směnárny s licencí ČNB → Specializovaný finanční úřad</li>
+      <li>Zahraniční burzy z EU → svému úřadu → výměna do ČR</li>
+      <li><b>O vás:</b> jméno, adresa, daňová rezidence, DIČ, datum a místo narození</li>
+      <li><b>Za rok a za každé aktivum:</b> kolik jste nakoupili a prodali, směny krypto↔krypto, počty transakcí</li>
+      <li><b>Výběry na vlastní peněženky</b>: jako souhrn (hodnota, počet)</li></ul></div>
+    <div class="card r" style="--d:3"><h3>Co se <span class="green">ne</span>hlásí</h3><ul>
+      <li class="pos">Zůstatky</li>
+      <li class="pos">Jednotlivé transakce (jen roční součty)</li>
+      <li class="pos">Co děláte mezi vlastními peněženkami a P2P</li></ul>
+      <h3 style="margin-top:18px">Termíny</h3><ul>
+      <li>Data se sbírají od <b>1. 1. 2026</b></li>
+      <li>Hlášení za rok 2026 → <b>do 30. 4. / 30. 6. 2027</b></li>
+      <li>Stávající klienti musí doplnit <span class="term" data-tip="Samoprohlášení (self-certification)|Formulář, kde klient uvede daňovou rezidenci a DIČ. Bez něj poskytovatel nemůže hlásit správně, a proto může omezit účet.">samoprohlášení</span> do 1. 1. 2027</li></ul></div>
+    <div class="card r" style="--d:4"><h3>Sankce a daně</h3><ul>
+      <li class="neg">Když klient nereaguje: po 2 upomínkách a nejdřív po 60 dnech smí burza <b>zablokovat obchody a výběry</b> (peníze nepropadají)</li>
+      <li class="neg">Burzám hrozí pokuta až 1,5 mil. Kč</li>
+      <li class="pos">Daně beze změny: osvobození po <b>3 letech držení</b> nebo do <b>100 000 Kč</b> ročních příjmů</li>
+      <li class="neu">Úřad si porovná hlášení s daňovým přiznáním (za 2026 do 1. 4. / 3. 5. 2027)</li>
+      <li class="neu">Česká novela (sněmovní tisk 98) nabrala kvůli volbám zpoždění</li></ul></div>
+  </div>
+  <div class="foot">Zdroje: Banky.cz (5. 10. 2026, sněmovní tisk 98), Evropská komise, KPMG, Cryptonews, crypto.news. Nejde o daňové poradenství.</div>
+</section>
+
+<!-- ============ 12 CZECHIA ČNB ============ -->
+<section class="slide tight" data-title="Česko a ČNB">
+  <div class="kicker r">Česká republika</div>
+  <h2 class="r" style="--d:1">ČNB: přísný regulátor i bitcoinový guvernér</h2>
+  <div class="grid g3">
+    <div class="card hl r" style="--d:2"><h3>Licence MiCA</h3><ul>
+      <li>11. 2. prvních 6 povolení (mj. Anycoin, Coinmate, Invity)</li>
+      <li><b>11</b> licencovaných k 1. 7. (mj. Anycoin, Coinmate, GG Digital, Bit.plus, Coinero, Pluso, Invity, Ilavo)</li>
+      <li class="neu">Po uzávěrce přicházejí další žádosti, ČNB je průběžně vyřizuje</li></ul></div>
+    <div class="card r" style="--d:3"><h3>Michl v Las Vegas</h3><ul>
+      <li>28. 4. hlavní projev na konferenci <b>Bitcoin 2026</b>, jako první úřadující guvernér centrální banky</li>
+      <li>Studie ČNB: 1&nbsp;% bitcoinu v rezervách by mohlo zvednout výnos bez vyššího rizika</li>
+      <li class="neu">„Zapojení neznamená podporu“: jde o test, ne o politické prohlášení</li></ul></div>
+    <div class="card r" style="--d:4"><h3>Testovací portfolio</h3><ul>
+      <li>1 mil. $ (BTC, dolarový stablecoin, tokenizovaný vklad), nakoupeno v listopadu 2025</li>
+      <li>Mimo devizové rezervy, test na 2–3 roky: úschova, správa klíčů, účetnictví</li>
+      <li class="neg">Bitcoinová část je letos v minusu</li></ul></div>
+  </div>
+  <div class="foot">Zdroje: ČNB (tiskové zprávy, projev „A Central Bank. And Bitcoin.“), BIS, The Block, Central Banking, Forbes CZ, Lupa.cz</div>
+</section>
+
+<!-- ============ 13 USA ============ -->
+<section class="slide tight" data-title="USA">
+  <div class="kicker r">Spojené státy</div>
+  <h2 class="r" style="--d:1">Hodně slibů, málo zákonů</h2>
+  <div class="grid g2">
+    <div class="tl r" style="--d:2">
+      <div class="it"><div class="d">17. 3.</div><div class="t">SEC a CFTC společně určily, která krypto aktiva jsou cenné papíry (pět skupin aktiv)</div></div>
+      <div class="it"><div class="d">14. 5.</div><div class="t">Bankovní výbor Senátu posunul <span class="term" data-tip="CLARITY Act|Zákon o struktuře kryptotrhu v USA: kdo dozoruje co (SEC vs. CFTC), pravidla pro burzy a tokeny. Pro bitcoin hlavně právní jistota pro firmy.">CLARITY Act</span> poměrem 15:9</div></div>
+      <div class="it hot"><div class="d">15. 9.</div><div class="t"><b>CLARITY Act padl</b> v proceduálním hlasování 49:50 (potřeba 60). Spor o etiku a Trumpovy kryptobyznysy.</div></div>
+      <div class="it"><div class="d">16. 9.</div><div class="t">Výbor Sněmovny poslal dál H.R. 8957: rezerva BTC se zámkem na 20 let</div></div>
+      <div class="it"><div class="d">21. 10.</div><div class="t">Úřad OCC vydal finální pravidla ke stablecoinovému zákonu GENIUS Act (účinnost od ledna 2027)</div></div>
+    </div>
+    <div>
+      <div class="card hl r" style="--d:3"><h3>Strategická bitcoinová rezerva</h3><ul>
+        <li>Existuje jen na základě exekutivního příkazu z března 2025</li>
+        <li class="neg">Žádný potvrzený nákup na trhu. Ministerstva financí a obchodu se přela, kdo ji spravuje.</li>
+        <li class="neu">Vláda drží odhadem ~<b class="mono">328 000 BTC</b> ze zabavení, bez oficiálního auditu</li></ul></div>
+      <div class="card r" style="--d:4;margin-top:20px"><h3>Státy USA</h3><ul>
+        <li class="neg">Texaská rezerva (nakoupena v listopadu 2025 přes IBIT za ~87k) ztratila zhruba polovinu hodnoty</li></ul></div>
+    </div>
+  </div>
+  <div class="foot">Zdroje: The Block, NPR, Cointelegraph, Fireblocks, CoinDesk, Crowdfund Insider, Coinpedia</div>
+</section>
+
+<!-- ============ 14 WORLD ============ -->
+<section class="slide" data-title="Svět">
+  <div class="kicker r">Zbytek světa</div>
+  <h2 class="r" style="--d:1">Státy a bitcoin</h2>
+  <div class="grid g4">
+    <div class="card r" style="--d:2"><h3>🇯🇵 Japonsko</h3><p class="small">V červenci schválilo převedení krypta pod zákon o finančních nástrojích (FIEA). Krypto se tím stává investičním produktem.</p></div>
+    <div class="card r" style="--d:3"><h3>🇭🇰 Hongkong</h3><p class="small">V dubnu vydal první licence emitentům stablecoinů (mj. HSBC).</p></div>
+    <div class="card r" style="--d:4"><h3>🇵🇰 🇰🇿 Rezervy</h3><p class="small">Pákistán ohlásil státní bitcoinovou rezervu, Kazachstán tvoří národní kryptorezervu.</p></div>
+    <div class="card r" style="--d:5"><h3>🇸🇻 🇧🇹 Průkopníci</h3><p class="small">Salvador dál nakupuje, ale pod tlakem MMF. Bhútán svůj vytěžený bitcoin postupně prodává.</p></div>
+  </div>
+  <div class="card r" style="--d:6;margin-top:26px"><p><b class="btc">Celkem</b> drží vlády podle BitcoinTreasuries zhruba <b class="mono">650 000 BTC</b> (~3,1&nbsp;% nabídky), většinou zabavené, ne nakoupené.</p></div>
+  <div class="foot">Zdroje: BTCC, ForkLog/BitcoinTreasuries, Spark, Bleap, MEXC News</div>
+</section>
+
+<!-- ============ 15 DIVIDER CZ SCENE ============ -->
+<section class="slide divider" data-title="Česká scéna">
+  <div class="num r">02</div>
+  <h1 class="r" style="--d:1">Česká scéna</h1>
+  <p class="r" style="--d:2">Firmy, čipy, appky, Jednadvacítka a jedna mini konference v Plzni.</p>
+</section>
+
+<!-- ============ 16 CZ SCENE ============ -->
+<section class="slide tight" data-title="Česká scéna">
+  <div class="kicker r">Co je nového u nás · firmy a projekty</div>
+  <h2 class="r" style="--d:1">Česká bitcoinová scéna 2026</h2>
+  <div class="grid g3">
+    <div class="card hl r" style="--d:2"><h3>⛏️ Braiins Forge</h3><ul>
+      <li>Hardwarová divize Braiins je od roku 2025 samostatná firma <b>Braiins Forge</b></li>
+      <li>V létě představila <b>Forge Axe</b>: domácí miner s výkonem <b class="mono">4,8 TH/s</b>, navržený a ručně kompletovaný v Praze. Detail na dalším slidu.</li>
+      <li>Dál BMM 101 (1 TH/s, 40 W) a displej Braiins Deck</li>
+      <li class="neu">K tomu Braiins Hashpower (trh s hashratem) a Braiins Solo se 3 letošními sólo bloky</li></ul></div>
+    <div class="card hl r" style="--d:3"><h3>🔐 TROPIC01</h3><ul>
+      <li>První otevřený a auditovatelný <span class="term" data-tip="Secure element|Bezpečnostní čip, který chrání tajemství (klíče, PIN) i před fyzickým útokem. Běžné secure elementy jsou uzavřené a pod NDA. TROPIC01 od Tropic Square (skupina SatoshiLabs) má veřejný návrh čipu (RTL), firmware i architekturu, postavený je na RISC-V.">secure element</span> (Tropic Square, SatoshiLabs). Je v sériové výrobě a v Trezor Safe 7.</li>
+      <li class="neg">Ledger Donjon v lednu laserem obešel kontrolu firmwaru a vytáhl část tajemství. Zveřejněno 3. 6.</li>
+      <li class="pos">Trezor: prostředky jsou v bezpečí, klíče v TROPIC01 nejsou a čip je jen 1 ze 3 vrstev. Otevřenost umožnila nezávislý audit.</li>
+      <li class="neu">Vylepšená verze čipu koncem 2026, detaily útoku na jaře 2027</li>
+      <li class="neu">12. 5. odstoupil CEO Jan Pleskač (zůstává akcionářem). Dočasně firmu vede <b>Ladislav Veselý</b>, COO skupiny SatoshiLabs, a hledá stálého technického CEO.</li></ul></div>
+    <div class="card r" style="--d:4"><h3>🎤 BTC Prague 2026</h3><ul>
+      <li>11.–13. 6., PVA Expo, 4. ročník, ~8 500 návštěvníků podle pořadatelů, 250+ řečníků</li>
+      <li>Saylor se scénářem 7 mil. $ za BTC, Mallers kritizoval metriky Strategy</li>
+      <li>Na BTC Prague začala sbírka na <b>sochu Satoshiho</b> →</li>
+      <li class="pos"><b>2027: 6.–8. 5.</b> v nových, větších prostorách v centru Prahy</li></ul></div>
+  </div>
+  <div class="grid g2 r" style="--d:5;margin-top:18px">
+    <div class="card"><p class="small">📱 <b>Linky</b> od Hynka: bitcoin jako zpráva kontaktům, <span class="term" data-tip="Cashu|Ecash nad bitcoinem: mincovna (mint) vydává tokeny kryté bitcoinem. Platby jsou velmi soukromé, ale mincovně musíte věřit (je to custodial). Hodí se na drobné částky.">Cashu</span> + <span class="term" data-tip="Nostr|Otevřený decentralizovaný protokol pro zprávy a sociální sítě. Identitu tvoří pár klíčů, žádné telefonní číslo ani e-mail.">Nostr</span> + Evolu, bez telefonu i e-mailu. Na Google Play od léta.</p></div>
+    <div class="card"><p class="small">🧱 <b>Vexl</b> má novou verzi · <b>Michl</b> na Bitcoin 2026 v Las Vegas · 2. 3. definitivně skončil dům po <b>Paralelní Polis</b> v Dělnické 43</p></div>
+  </div>
+  <div class="foot">Zdroje: Crypto Briefing, braiinsforge.com, Bitcoin.com, The Block, Trezor, Tropic Square, Cointelegraph, Proof of Conference, linky.fit, Kryptomagazin.cz</div>
+</section>
+
+<!-- ============ 16a FORGE AXE ============ -->
+<section class="slide tight" data-title="Forge Axe">
+  <div class="kicker r">Braiins Forge · domácí těžba</div>
+  <h2 class="r" style="--d:1">Forge Axe: český miner na stůl i do racku</h2>
+  <div class="grid" style="grid-template-columns:.85fr 1.15fr;gap:34px;align-items:center">
+    <div class="r z" style="--d:2">
+      <div class="card" style="padding:0;overflow:hidden;min-height:330px;display:flex;align-items:center;justify-content:center;background:#0f1118">
+        <img src="forge-axe.jpg" alt="Braiins Forge Axe" style="width:100%;display:block" onerror="this.remove();document.getElementById('faPh').style.display='flex'">
+        <div id="faPh" style="display:none;flex-direction:column;align-items:center;gap:14px;padding:30px;text-align:center">
+          <div class="big btc" style="font-size:72px">4,8<span style="font-size:34px"> TH/s</span></div>
+          <p class="small muted">Oficiální fotka a parametry:</p>
+          <p class="mono btc" style="font-size:22px"><a href="https://braiinsforge.com/products/forge-axe" target="_blank" rel="noopener">braiinsforge.com</a></p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card r" style="--d:3"><ul>
+        <li><b>Výkon:</b> <b class="mono">4,8 TH/s</b> nominálně, přetaktováno až na <b class="mono">6,5 TH/s</b></li>
+        <li><b>Hardware:</b> 4 čipy BM1370, řídicí platforma <span class="term" data-tip="RP2350|Mikrokontrolér od Raspberry Pi (ten z desky Pico 2). Forge Axe je první miner postavený na této platformě. Řídicí modul jde vyměnit, třeba za ESP32.">RP2350</span> od Raspberry Pi (první v těžbě), vyměnitelný řídicí modul</li>
+        <li><b>Připojení:</b> jen Ethernet, bez Wi‑Fi. Napájení 12 V, do 10" racku se vejdou 2 kusy, do 19" racku 4.</li>
+        <li><b>Made in CZ:</b> navrženo v Praze, osazení desek v Česku, ruční kompletace v Praze</li>
+        <li><b>Cena:</b> <b class="mono">209 $</b> bez daní a cla · Founders' Edition (prvních 100 kusů s podpisy zakladatelů) <b class="mono">299 $</b></li>
+        <li class="neu"><b>Dostupnost:</b> běžná verze „ve výrobě“, Founders' Edition skladem</li>
+        <li class="neg"><b>Spotřebu a účinnost (W, J/TH)</b> výrobce zatím neuvádí</li></ul></div>
+      <div class="card r" style="--d:4;margin-top:16px"><h3 style="font-size:20px">Výkon v rodině Braiins Forge <span class="muted small">(TH/s)</span></h3>
+        <div class="hbar" style="grid-template-columns:200px 1fr 90px"><span class="n" style="font-size:17px">BMM 101 (40 W)</span><span class="tr"><i class="grey" data-w="15" style="--d:0"></i></span><span class="v" style="font-size:17px">1,0</span></div>
+        <div class="hbar" style="grid-template-columns:200px 1fr 90px"><span class="n" style="font-size:17px">Forge Axe</span><span class="tr"><i data-w="74" style="--d:1"></i></span><span class="v" style="font-size:17px">4,8</span></div>
+        <div class="hbar" style="grid-template-columns:200px 1fr 90px"><span class="n" style="font-size:17px">Forge Axe (OC)</span><span class="tr"><i class="red" data-w="100" style="--d:2"></i></span><span class="v" style="font-size:17px">6,5</span></div>
+        <p class="tiny" style="margin-top:6px">Pro představu: síť má ~980 000 000 TH/s. Je to sólo „loterie“ a hračka na učení, ne výdělečná farma.</p></div>
+    </div>
+  </div>
+  <div class="foot">Zdroje: braiinsforge.com (produktové stránky, stav k 19. 12. 2026), X @Braiinsforge, Crypto Briefing</div>
+</section>
+
+<!-- ============ 16b JEDNADVACET ============ -->
+<section class="slide tight" data-title="Jednadvacet.org">
+  <div class="kicker r">Naše komunita</div>
+  <h2 class="r" style="--d:1">Jednadvacet.org v roce 2026</h2>
+  <div class="grid g3">
+    <div class="card hl r" style="--d:2"><h3>🗽 Satoshi Monument Praha</h3><ul>
+      <li>Sbírka začala na BTC Prague v polovině června. <b>Cíl 1 BTC vybrán za necelý týden</b> z tisíců příspěvků.</li>
+      <li>Socha Valentiny Picozzi (Satoshi Gallery): stejná jako v Luganu, Tokiu, El Zonte a Hanoji, Praha jako 1 z 21 měst</li>
+      <li class="neu">Místo se vyjednává (5 oblastí v širším centru), mezitím dočasné vystavení. Sbírka běží dál na dopravu, clo, DPH a instalaci.</li></ul>
+      <div class="meter"><i data-w="100"></i></div><p class="tiny" style="margin-top:6px">1 BTC ✓ · satoshi.jednadvacet.org</p></div>
+    <div class="card hl r" style="--d:3"><h3>🏆 BTC Liga</h3><ul>
+      <li>Celoroční <b>vědomostní liga týmů z Česka a Slovenska</b>. Z komunitních kvízů je jedna sezóna se společným žebříčkem.</li>
+      <li>Sezóna 2026/27, 4 kola: X–XII 2026, I–III, IV–VI, VII–IX 2027. Datum si každé město určí podle svého meetupu.</li>
+      <li>Edice <b>Nováčci</b> a <b>Pokročilí</b>, ceny pro top 3 v obou</li>
+      <li class="pos">Plzeň se může zapojit! → jednadvacet.org/liga</li></ul></div>
+    <div class="card r" style="--d:4"><h3>🌐 Web, podcast, lidé</h3><ul>
+      <li><b>Nový web</b> Jednadvacet.org, včetně uživatelského výzkumu (třeba „Bitcoin očima partnerek bitcoinerů“)</li>
+      <li><b>Podcast Jednadvacet</b> od listopadu. 2. díl (3. 12.) je o BTC Lize.</li>
+      <li><b>PR:</b> Děda Bitcoiner předal štafetu, komunikaci nově vede <b>Klára Svrčková</b> 🧡</li>
+      <li>Každý týden <b>Kalendárium</b> · 21 HODL'em Poker (na ChainCampu 441 000 sats)</li></ul></div>
+  </div>
+  <div class="foot">Zdroje: satoshi.jednadvacet.org, Simplecoin, bodye.cz, jednadvacet.org, X @jednadvacetorg, informace z komunity</div>
+</section>
+
+<!-- ============ 17 ORANGE PILLSEN ============ -->
+<section class="slide" data-title="Orange Pillsen">
+  <div class="grid" style="grid-template-columns:1.3fr .7fr;gap:50px;align-items:center">
+    <div>
+      <div class="kicker r">Plzeň · 23. dubna 2026</div>
+      <div class="opbig r" style="--d:1"><span class="yr">Orange</span><br>Pillsen</div>
+      <p class="r small" style="--d:2;margin:18px 0 22px;color:var(--muted)">Bitcoinová mini konference · TechTower, sál Z6 „Josef Průša“ · vstup zdarma · pořádá Jednadvacet.org</p>
+      <div class="grid g2 r" style="--d:3;gap:14px">
+        <div class="card" style="padding:16px 20px"><b class="btc mono" style="font-size:15px">David Kacetl</b><p class="small">Kaspa vs. Bitcoin: bezpečnost vs. rychlost</p></div>
+        <div class="card" style="padding:16px 20px"><b class="btc mono" style="font-size:15px">František Kohout</b><p class="small">Rakouská ekonomická škola a mining</p></div>
+        <div class="card" style="padding:16px 20px"><b class="btc mono" style="font-size:15px">Luk Cogito</b><p class="small">Kryptoanarchismus a cypherpunk</p></div>
+        <div class="card" style="padding:16px 20px"><b class="btc mono" style="font-size:15px">Martin Blass</b><p class="small">SeedSigner: postav si vlastní peněženku</p></div>
+      </div>
+      <p class="r small" style="--d:4;margin-top:18px">🎥 Záznamy přednášek jsou na YouTube · fotky a slidy v galerii</p>
+    </div>
+    <div class="r z" style="--d:3;text-align:center">
+      <div class="qr" style="margin:0 auto"><svg version="1.1" viewBox="0 0 31 31" xmlns="http://www.w3.org/2000/svg"><path d="M1,1H2V2H1zM2,1H3V2H2zM3,1H4V2H3zM4,1H5V2H4zM5,1H6V2H5zM6,1H7V2H6zM7,1H8V2H7zM10,1H11V2H10zM11,1H12V2H11zM12,1H13V2H12zM13,1H14V2H13zM14,1H15V2H14zM15,1H16V2H15zM16,1H17V2H16zM20,1H21V2H20zM21,1H22V2H21zM23,1H24V2H23zM24,1H25V2H24zM25,1H26V2H25zM26,1H27V2H26zM27,1H28V2H27zM28,1H29V2H28zM29,1H30V2H29zM1,2H2V3H1zM7,2H8V3H7zM11,2H12V3H11zM13,2H14V3H13zM14,2H15V3H14zM15,2H16V3H15zM16,2H17V3H16zM17,2H18V3H17zM18,2H19V3H18zM19,2H20V3H19zM23,2H24V3H23zM29,2H30V3H29zM1,3H2V4H1zM3,3H4V4H3zM4,3H5V4H4zM5,3H6V4H5zM7,3H8V4H7zM9,3H10V4H9zM11,3H12V4H11zM12,3H13V4H12zM13,3H14V4H13zM14,3H15V4H14zM16,3H17V4H16zM21,3H22V4H21zM23,3H24V4H23zM25,3H26V4H25zM26,3H27V4H26zM27,3H28V4H27zM29,3H30V4H29zM1,4H2V5H1zM3,4H4V5H3zM4,4H5V5H4zM5,4H6V5H5zM7,4H8V5H7zM9,4H10V5H9zM10,4H11V5H10zM11,4H12V5H11zM13,4H14V5H13zM15,4H16V5H15zM16,4H17V5H16zM18,4H19V5H18zM20,4H21V5H20zM23,4H24V5H23zM25,4H26V5H25zM26,4H27V5H26zM27,4H28V5H27zM29,4H30V5H29zM1,5H2V6H1zM3,5H4V6H3zM4,5H5V6H4zM5,5H6V6H5zM7,5H8V6H7zM9,5H10V6H9zM10,5H11V6H10zM11,5H12V6H11zM16,5H17V6H16zM17,5H18V6H17zM19,5H20V6H19zM20,5H21V6H20zM21,5H22V6H21zM23,5H24V6H23zM25,5H26V6H25zM26,5H27V6H26zM27,5H28V6H27zM29,5H30V6H29zM1,6H2V7H1zM7,6H8V7H7zM9,6H10V7H9zM11,6H12V7H11zM13,6H14V7H13zM23,6H24V7H23zM29,6H30V7H29zM1,7H2V8H1zM2,7H3V8H2zM3,7H4V8H3zM4,7H5V8H4zM5,7H6V8H5zM6,7H7V8H6zM7,7H8V8H7zM9,7H10V8H9zM11,7H12V8H11zM13,7H14V8H13zM15,7H16V8H15zM17,7H18V8H17zM19,7H20V8H19zM21,7H22V8H21zM23,7H24V8H23zM24,7H25V8H24zM25,7H26V8H25zM26,7H27V8H26zM27,7H28V8H27zM28,7H29V8H28zM29,7H30V8H29zM9,8H10V9H9zM10,8H11V9H10zM11,8H12V9H11zM15,8H16V9H15zM17,8H18V9H17zM21,8H22V9H21zM1,9H2V10H1zM3,9H4V10H3zM4,9H5V10H4zM5,9H6V10H5zM6,9H7V10H6zM7,9H8V10H7zM10,9H11V10H10zM11,9H12V10H11zM17,9H18V10H17zM18,9H19V10H18zM20,9H21V10H20zM23,9H24V10H23zM24,9H25V10H24zM25,9H26V10H25zM26,9H27V10H26zM27,9H28V10H27zM3,10H4V11H3zM4,10H5V11H4zM5,10H6V11H5zM10,10H11V11H10zM12,10H13V11H12zM14,10H15V11H14zM15,10H16V11H15zM16,10H17V11H16zM18,10H19V11H18zM19,10H20V11H19zM20,10H21V11H20zM21,10H22V11H21zM22,10H23V11H22zM23,10H24V11H23zM24,10H25V11H24zM25,10H26V11H25zM29,10H30V11H29zM1,11H2V12H1zM2,11H3V12H2zM4,11H5V12H4zM5,11H6V12H5zM7,11H8V12H7zM9,11H10V12H9zM10,11H11V12H10zM12,11H13V12H12zM14,11H15V12H14zM15,11H16V12H15zM16,11H17V12H16zM17,11H18V12H17zM18,11H19V12H18zM21,11H22V12H21zM23,11H24V12H23zM2,12H3V13H2zM3,12H4V13H3zM5,12H6V13H5zM8,12H9V13H8zM9,12H10V13H9zM11,12H12V13H11zM12,12H13V13H12zM14,12H15V13H14zM16,12H17V13H16zM19,12H20V13H19zM23,12H24V13H23zM24,12H25V13H24zM26,12H27V13H26zM28,12H29V13H28zM2,13H3V14H2zM4,13H5V14H4zM5,13H6V14H5zM7,13H8V14H7zM8,13H9V14H8zM15,13H16V14H15zM16,13H17V14H16zM18,13H19V14H18zM19,13H20V14H19zM20,13H21V14H20zM26,13H27V14H26zM27,13H28V14H27zM2,14H3V15H2zM3,14H4V15H3zM4,14H5V15H4zM5,14H6V15H5zM6,14H7V15H6zM8,14H9V15H8zM9,14H10V15H9zM13,14H14V15H13zM16,14H17V15H16zM17,14H18V15H17zM18,14H19V15H18zM19,14H20V15H19zM20,14H21V15H20zM21,14H22V15H21zM23,14H24V15H23zM25,14H26V15H25zM29,14H30V15H29zM1,15H2V16H1zM4,15H5V16H4zM5,15H6V16H5zM7,15H8V16H7zM8,15H9V16H8zM9,15H10V16H9zM12,15H13V16H12zM18,15H19V16H18zM22,15H23V16H22zM24,15H25V16H24zM26,15H27V16H26zM27,15H28V16H27zM1,16H2V17H1zM4,16H5V17H4zM6,16H7V17H6zM9,16H10V17H9zM11,16H12V17H11zM15,16H16V17H15zM17,16H18V17H17zM19,16H20V17H19zM22,16H23V17H22zM23,16H24V17H23zM24,16H25V17H24zM25,16H26V17H25zM28,16H29V17H28zM4,17H5V18H4zM6,17H7V18H6zM7,17H8V18H7zM8,17H9V18H8zM9,17H10V18H9zM10,17H11V18H10zM13,17H14V18H13zM17,17H18V18H17zM18,17H19V18H18zM21,17H22V18H21zM24,17H25V18H24zM26,17H27V18H26zM27,17H28V18H27zM1,18H2V19H1zM3,18H4V19H3zM4,18H5V19H4zM5,18H6V19H5zM6,18H7V19H6zM8,18H9V19H8zM10,18H11V19H10zM13,18H14V19H13zM14,18H15V19H14zM15,18H16V19H15zM16,18H17V19H16zM19,18H20V19H19zM20,18H21V19H20zM21,18H22V19H21zM22,18H23V19H22zM23,18H24V19H23zM24,18H25V19H24zM25,18H26V19H25zM27,18H28V19H27zM29,18H30V19H29zM1,19H2V20H1zM6,19H7V20H6zM7,19H8V20H7zM9,19H10V20H9zM10,19H11V20H10zM11,19H12V20H11zM13,19H14V20H13zM14,19H15V20H14zM15,19H16V20H15zM16,19H17V20H16zM17,19H18V20H17zM18,19H19V20H18zM19,19H20V20H19zM21,19H22V20H21zM22,19H23V20H22zM24,19H25V20H24zM27,19H28V20H27zM1,20H2V21H1zM3,20H4V21H3zM4,20H5V21H4zM5,20H6V21H5zM8,20H9V21H8zM12,20H13V21H12zM13,20H14V21H13zM14,20H15V21H14zM16,20H17V21H16zM21,20H22V21H21zM24,20H25V21H24zM25,20H26V21H25zM28,20H29V21H28zM1,21H2V22H1zM3,21H4V22H3zM4,21H5V22H4zM7,21H8V22H7zM8,21H9V22H8zM15,21H16V22H15zM16,21H17V22H16zM18,21H19V22H18zM21,21H22V22H21zM22,21H23V22H22zM23,21H24V22H23zM24,21H25V22H24zM25,21H26V22H25zM27,21H28V22H27zM28,21H29V22H28zM29,21H30V22H29zM9,22H10V23H9zM10,22H11V23H10zM11,22H12V23H11zM16,22H17V23H16zM17,22H18V23H17zM18,22H19V23H18zM21,22H22V23H21zM25,22H26V23H25zM26,22H27V23H26zM27,22H28V23H27zM28,22H29V23H28zM29,22H30V23H29zM1,23H2V24H1zM2,23H3V24H2zM3,23H4V24H3zM4,23H5V24H4zM5,23H6V24H5zM6,23H7V24H6zM7,23H8V24H7zM11,23H12V24H11zM13,23H14V24H13zM18,23H19V24H18zM19,23H20V24H19zM20,23H21V24H20zM21,23H22V24H21zM23,23H24V24H23zM25,23H26V24H25zM26,23H27V24H26zM27,23H28V24H27zM1,24H2V25H1zM7,24H8V25H7zM9,24H10V25H9zM11,24H12V25H11zM12,24H13V25H12zM15,24H16V25H15zM17,24H18V25H17zM19,24H20V25H19zM20,24H21V25H20zM21,24H22V25H21zM25,24H26V25H25zM28,24H29V25H28zM1,25H2V26H1zM3,25H4V26H3zM4,25H5V26H4zM5,25H6V26H5zM7,25H8V26H7zM9,25H10V26H9zM10,25H11V26H10zM12,25H13V26H12zM13,25H14V26H13zM17,25H18V26H17zM19,25H20V26H19zM21,25H22V26H21zM22,25H23V26H22zM23,25H24V26H23zM24,25H25V26H24zM25,25H26V26H25zM27,25H28V26H27zM29,25H30V26H29zM1,26H2V27H1zM3,26H4V27H3zM4,26H5V27H4zM5,26H6V27H5zM7,26H8V27H7zM9,26H10V27H9zM10,26H11V27H10zM11,26H12V27H11zM12,26H13V27H12zM14,26H15V27H14zM15,26H16V27H15zM16,26H17V27H16zM18,26H19V27H18zM19,26H20V27H19zM20,26H21V27H20zM21,26H22V27H21zM24,26H25V27H24zM26,26H27V27H26zM27,26H28V27H27zM1,27H2V28H1zM3,27H4V28H3zM4,27H5V28H4zM5,27H6V28H5zM7,27H8V28H7zM9,27H10V28H9zM11,27H12V28H11zM12,27H13V28H12zM13,27H14V28H13zM14,27H15V28H14zM16,27H17V28H16zM17,27H18V28H17zM18,27H19V28H18zM20,27H21V28H20zM22,27H23V28H22zM23,27H24V28H23zM24,27H25V28H24zM25,27H26V28H25zM26,27H27V28H26zM27,27H28V28H27zM28,27H29V28H28zM1,28H2V29H1zM7,28H8V29H7zM10,28H11V29H10zM11,28H12V29H11zM13,28H14V29H13zM14,28H15V29H14zM15,28H16V29H15zM16,28H17V29H16zM18,28H19V29H18zM19,28H20V29H19zM21,28H22V29H21zM23,28H24V29H23zM24,28H25V29H24zM26,28H27V29H26zM28,28H29V29H28zM1,29H2V30H1zM2,29H3V30H2zM3,29H4V30H3zM4,29H5V30H4zM5,29H6V30H5zM6,29H7V30H6zM7,29H8V30H7zM9,29H10V30H9zM10,29H11V30H10zM11,29H12V30H11zM12,29H13V30H12zM14,29H15V30H14zM16,29H17V30H16zM20,29H21V30H20zM22,29H23V30H22zM23,29H24V30H23zM24,29H25V30H24zM25,29H26V30H25zM26,29H27V30H26zM27,29H28V30H27z" fill="#000000" fill-opacity="1" fill-rule="nonzero" stroke="none"/></svg></div>
+      <p class="mono btc" style="margin-top:16px;font-size:26px"><a href="https://www.orangepillsen.cz" target="_blank" rel="noopener">orangepillsen.cz</a></p>
+      <p class="small muted" style="margin-top:6px">Uvidíme se na dalším ročníku? 🧡</p>
+    </div>
+  </div>
+  <div class="foot">Zdroj: orangepillsen.cz</div>
+</section>
+
+<!-- ============ 18 DIVIDER TECH ============ -->
+<section class="slide divider" data-title="Technologie">
+  <div class="num r">03</div>
+  <h1 class="r" style="--d:1">Technologie</h1>
+  <p class="r" style="--d:2">Kvantová a AI hrozba přepsala priority vývojářů. K tomu nový mempool, válka o data v blocích a vrstvy nad bitcoinem.</p>
+</section>
+
+<!-- ============ 19 QUANTUM TIMELINE ============ -->
+<section class="slide tight" data-title="Kvantová hrozba">
+  <div class="kicker r">Příběh roku</div>
+  <h2 class="r" style="--d:1">Kvanta, AI a kryptografie</h2>
+  <div class="grid" style="grid-template-columns:1.12fr .88fr;gap:34px">
+    <div class="tl">
+      <div class="it r" style="--d:2"><div class="d">11. 2. · 14. 4.</div><div class="t"><b>BIP‑360</b> (nový typ výstupu bez odhaleného klíče) a <b>BIP‑361</b> (postupné ukončení starých podpisů). Detail na dalším slidu.</div></div>
+      <div class="it hot r" style="--d:3"><div class="d">31. 3.</div><div class="t">Google Quantum AI: k prolomení klíče bitcoinu stačí méně než <b>500 000 fyzických qubitů</b>, asi 20× méně, než se myslelo</div></div>
+      <div class="it hot r" style="--d:4"><div class="d">2. 12.</div><div class="t">NSA: přední AI firmy nahlásily objevy, které ovlivňují bezpečnost <i>části</i> používané kryptografie. Doporučuje zrychlit přechod na post‑kvantové algoritmy.</div></div>
+      <div class="it r" style="--d:5"><div class="d">3. 12.</div><div class="t">Vývojáři (Wuille, Corallo, Poinsot…) prohlásili post‑kvantové podpisy za <b>prioritu č. 1</b>, návrhy do konce ledna 2027</div></div>
+      <div class="it hot r" style="--d:6"><div class="d">5. 12.</div><div class="t">OpenAI a <span class="term" data-tip="Poznámka|Anthropic je firma, která vyvinula Clauda, AI asistenta, se kterým byla tato prezentace připravena. Prohlášení je zde shrnuto stejně věcně jako ostatní události.">Anthropic</span>: jejich nevydané modely našly slabiny v části kryptografie. Standardy NIST pro post‑kvantovou kryptografii zasaženy nejsou a bezprostřední hrozba to není. Bitcoin nejmenovaly. BTC na dně ~40,8k.</div></div>
+      <div class="it r" style="--d:7"><div class="d">8. → 17. 12.</div><div class="t">Návrh upgradu se <b>SHRINCS</b> a P‑521, po kritice revize <b>Waystone</b>. Detail dál.</div></div>
+    </div>
+    <div>
+      <div class="card r" style="--d:3"><h3>Jak daleko jsou kvantové počítače?</h3>
+        <p class="tiny" style="margin-bottom:6px">fyzické qubity, logaritmická škála</p>
+        <div class="hbar" style="grid-template-columns:170px 1fr 90px"><span class="n" style="font-size:16px">Quantinuum Helios</span><span class="tr"><i class="blue" data-w="35" style="--d:0"></i></span><span class="v" style="font-size:16px">98</span></div>
+        <div class="hbar" style="grid-template-columns:170px 1fr 90px"><span class="n" style="font-size:16px">Google Willow</span><span class="tr"><i class="blue" data-w="35" style="--d:1"></i></span><span class="v" style="font-size:16px">105</span></div>
+        <div class="hbar" style="grid-template-columns:170px 1fr 90px"><span class="n" style="font-size:16px">IBM Condor</span><span class="tr"><i class="blue" data-w="54" style="--d:2"></i></span><span class="v" style="font-size:16px">1 121</span></div>
+        <div class="hbar" style="grid-template-columns:170px 1fr 90px"><span class="n" style="font-size:16px">potřeba (Google)</span><span class="tr"><i class="red" data-w="100" style="--d:3"></i></span><span class="v red" style="font-size:16px">&lt;500k</span></div>
+        <p class="small" style="margin-top:8px">Ano, největší čipy mají kolem <b>1 000</b> qubitů, ty nejkvalitnější kolem 100. Chybí tedy ~500×. Pozor ale na <span class="term" data-tip="Proč i tak spěchat|Migrace bitcoinu potrvá roky (návrh, konsenzus, aktivace, přesun mincí). Odhady potřebných qubitů navíc rychle klesají a chybovost qubitů se zlepšuje. Útočník může také sbírat veřejné klíče už dnes a zaútočit později.">tempo zlepšování</span>.</p></div>
+      <div class="card hl r z" style="--d:6;margin-top:16px"><div class="big btc" style="font-size:52px">0</div><div class="label">post‑kvantových změn je zatím aktivováno. Všechno jsou návrhy.</div></div>
+    </div>
+  </div>
+  <div class="foot">Zdroje: Google Research, NSA/CISA, OpenAI–Anthropic joint statement, The Block, Live Science, Quantum Zeitgeist, Bitcoin Optech</div>
+</section>
+
+<!-- ============ 20 BIP 360 / 361 ============ -->
+<section class="slide tight" data-title="BIP‑360 / 361">
+  <div class="kicker r">Kvantová obrana · návrhy</div>
+  <h2 class="r" style="--d:1">BIP‑360 a BIP‑361: krabice a ultimátum</h2>
+  <div class="grid g2">
+    <div class="card r" style="--d:2"><h3>BIP‑360 · P2MR <span class="tag" style="vertical-align:middle">Draft · 11. 2. 2026</span></h3><ul>
+      <li>Autoři Hunter Beast (MARA), Ethan Heilman, Isabel Foxen Duke</li>
+      <li>Nový typ výstupu <b>Pay‑to‑Merkle‑Root</b> (SegWit v2 → adresy <span class="mono btc">bc1z…</span>)</li>
+      <li>Jako Taproot, ale <b>bez „key path“</b>: výstup obsahuje jen kořen stromu skriptů, žádný veřejný klíč. Utrácí se odhalením jedné větve.</li>
+      <li class="neu">Sám o sobě ještě nepřidává post‑kvantové podpisy. Je to „krabice“, do které se později vloží.</li>
+      <li class="pos">Spíš málo kontroverzní: z P2MR vychází i prosincový návrh Waystone</li></ul></div>
+    <div class="card hl r" style="--d:3"><h3>BIP‑361 · ukončení starých podpisů <span class="tag" style="vertical-align:middle">Draft · 14. 4.</span></h3>
+      <div class="flow" style="margin:6px 0 12px">
+        <div class="box" style="padding:10px"><b style="font-size:17px">Fáze A</b><span>~3 roky po aktivaci: zákaz posílat na zranitelné adresy</span></div><div class="arr" style="font-size:22px">→</div>
+        <div class="box o" style="padding:10px"><b style="font-size:17px">Fáze B</b><span>o ~2 roky později: podpisy ECDSA/Schnorr neplatné = <b class="red">zmrazení</b></span></div><div class="arr" style="font-size:22px">→</div>
+        <div class="box" style="padding:10px"><b style="font-size:17px">Fáze C?</b><span>budoucí záchrana přes ZK důkaz znalosti seedu (BIP‑39)</span></div>
+      </div><ul>
+      <li>Jameson Lopp + 5 spoluautorů. Bez data aktivace, závisí na BIP‑360.</li>
+      <li class="neg"><b>Velmi kontroverzní:</b> první upgrade v historii, který by znemožnil utratit existující mince, včetně ~1,1 mil. BTC připisovaných Satoshimu</li>
+      <li class="neu">Lopp: „Nelíbí se mi to. Napsal jsem to, protože alternativa se mi líbí ještě méně.“</li></ul></div>
+  </div>
+  <div class="foot">Zdroje: BIP‑360 a BIP‑361 (github.com/bitcoin/bips), Cointelegraph, Decrypt, The Block, Spark, BeInCrypto</div>
+</section>
+
+<!-- ============ 21 SHRINCS / WAYSTONE ============ -->
+<section class="slide tight" data-title="SHRINCS & Waystone">
+  <div class="kicker r">Kvantová obrana · prosinec</div>
+  <h2 class="r" style="--d:1">SHRINCS, tripwire a Waystone</h2>
+  <div class="grid g3">
+    <div class="card r" style="--d:2"><h3>🔐 SHRINCS</h3><ul>
+      <li>„Shrunken SPHINCS“: <b>hashový</b> podpis, stojí jen na <b>SHA‑256</b>, které bitcoin používá od začátku</li>
+      <li><span class="term" data-tip="Semi-stateful|Kombinuje dva režimy. Bezstavový (stateless, na bázi FORS) funguje vždy, ale podpisy jsou větší. Stavový (stateful) je kompaktní, jen si peněženka musí pamatovat, kolik podpisů už s klíčem udělala.">Polo-stavový</span>: kompaktní běžné podpisy, bezpečná záloha</li>
+      <li>Draft BIP 10. 12., 15. 12. přidělen <b>BIP‑363</b></li>
+      <li class="neu">Hashové podpisy kvantový počítač neprolomí. Daní je větší velikost než u dnešních podpisů.</li></ul></div>
+    <div class="card r" style="--d:3"><h3>🪤 Návrh 8. 12. + tripwire</h3><ul>
+      <li>Antoine Poinsot + 9 spoluautorů (Wuille, Corallo…)</li>
+      <li>Nový výstup na bázi P2MR, <b>každý musí mít cestu přes SHRINCS</b></li>
+      <li><b>P‑521</b> (secp521r1): větší eliptická křivka jako přechodná, pohodlnější volba</li>
+      <li class="neg"><span class="term" data-tip="NUMS tripwire|NUMS = „nothing up my sleeve“, veřejný klíč, ke kterému prokazatelně nikdo nezná privátní klíč. Mince zamčené na takový klíč by mohl utratit jen ten, kdo křivku prolomí. Jejich utracení by tedy dokázalo prolomení a automaticky by vypnulo cesty přes P‑521. Zbyla by jen záloha SHRINCS.">Tripwire</span>: povinná pojistka, která cesty přes P‑521 vypne, pokud někdo prokáže prolomení křivky</li></ul></div>
+    <div class="card hl r" style="--d:4"><h3>🧭 Waystone (17. 12.)</h3><ul>
+      <li class="pos"><b>Povinný tripwire zrušen.</b> Hlavní výtka komunity. „Bez konsenzu a adopce to nikam nepůjde.“</li>
+      <li>Výstup P2MR, první bajt klíče určí schéma</li>
+      <li>Možnosti: Schnorr na secp521r1, SHRINCS, jejich kombinace, volitelně + secp256k1</li>
+      <li class="neg">Samotné secp256k1 už ne, protože důvěra v něj podle autorů „eroduje“</li>
+      <li class="neu">Corallo: dobrovolný tripwire může přijít později</li></ul></div>
+  </div>
+  <div class="foot">Zdroje: The Block (17. 12.), Crypto Briefing, Cointelegraph via KuCoin, BitcoinWorld, SHRINCS BIP draft (GitHub)</div>
+</section>
+
+<!-- ============ 22 ADDRESS TYPES ============ -->
+<section class="slide tight" data-title="Typy adres">
+  <div class="kicker r">Prakticky · co mám v peněžence</div>
+  <h2 class="r" style="--d:1">Jak poznat typ adresy a její kvantové riziko</h2>
+  <table class="addr r" style="--d:2">
+    <tr><th>Začíná</th><th>Typ</th><th>Co je vidět na blockchainu</th><th>Kvantové riziko</th></tr>
+    <tr><td class="m">(bez adresy)</td><td>P2PK, nejstarší výstupy 2009–10, Satoshi</td><td>veřejný klíč přímo ve výstupu</td><td><span class="risk hi">vždy exponováno</span></td></tr>
+    <tr><td class="m">1…</td><td>P2PKH (legacy)</td><td>jen hash klíče, klíč se odhalí až při utrácení</td><td><span class="risk mid">při opakovaném použití</span></td></tr>
+    <tr><td class="m">3…</td><td>P2SH (multisig, wrapped SegWit)</td><td>hash skriptu, skript a klíče se odhalí při utrácení</td><td><span class="risk mid">při opakovaném použití</span></td></tr>
+    <tr><td class="m">bc1q… <span class="tiny">(42 zn.)</span></td><td>P2WPKH (native SegWit)</td><td>hash klíče</td><td><span class="risk mid">při opakovaném použití</span></td></tr>
+    <tr><td class="m">bc1q… <span class="tiny">(62 zn.)</span></td><td>P2WSH (SegWit skript / multisig)</td><td>hash skriptu</td><td><span class="risk mid">při opakovaném použití</span></td></tr>
+    <tr><td class="m">bc1p…</td><td>P2TR (Taproot)</td><td><b>veřejný klíč je přímo v adrese</b></td><td><span class="risk hi">vždy exponováno</span></td></tr>
+    <tr><td class="m">bc1z…</td><td>P2MR (návrh BIP‑360)</td><td>jen kořen stromu skriptů</td><td><span class="risk lo">navrženo jako odolné</span></td></tr>
+  </table>
+  <div class="grid g3 r" style="--d:3;margin-top:20px">
+    <div class="card" style="padding:16px 20px"><p class="small"><b class="green">✓</b> Nepoužívejte adresy opakovaně</p></div>
+    <div class="card" style="padding:16px 20px"><p class="small"><b class="green">✓</b> Nepanikařte: protokol se zatím nemění</p></div>
+    <div class="card" style="padding:16px 20px"><p class="small"><b class="green">✓</b> Sledujte návrhy z konce ledna 2027</p></div>
+  </div>
+  <div class="foot">Obecně známé principy formátů adres a BIP‑360. Nejde o bezpečnostní ani investiční doporučení.</div>
+</section>
+
+<!-- ============ 23 CORE 31/32 ============ -->
+<section class="slide tight" data-title="Bitcoin Core">
+  <div class="kicker r">Software uzlů</div>
+  <h2 class="r" style="--d:1">Bitcoin Core 31 a 32: co přinesly</h2>
+  <div class="grid g2">
+    <div class="term-win r" style="--d:2"><div class="bar0"><i></i><i></i><i></i><em>Bitcoin Core v31.0 · duben 2026</em></div>
+<pre><span class="c">+ cluster mempool</span>
+  <span class="k">nová správa nepotvrzených tx: limit 64 tx /
+  101 000 vB na cluster, přesnější poplatky,
+  RBF/CPFP a stavba bloků</span>
+<span class="c">+ -privatebroadcast</span>
+  <span class="k">každou vaši tx pošle přes vlastní krátké
+  spojení Tor / I2P, IP neprozradí původ</span>
+<span class="c">+ vestavěná asmap data</span>
+  <span class="k">volitelná ochrana proti eclipse útokům</span>
+<span class="c">+ dbcache 1 GiB</span> <span class="k">(při ≥ 4 GiB RAM)</span></pre></div>
+    <div class="term-win r" style="--d:3"><div class="bar0"><i></i><i></i><i></i><em>Bitcoin Core v32.1 · podzim 2026 (32.0 nevyšla)</em></div>
+<pre><span class="g">+ odhad poplatků z mempoolu</span>
+  <span class="k">reaguje na aktuální stav, ne jen na historii</span>
+<span class="g">+ PSBT v2 jako výchozí</span>
+<span class="g">+ export watch-only peněženek</span>
+<span class="g">+ rychlejší validace bloků</span>
+<span class="g">+ globální limity oznamování tx</span>
+  <span class="k">místo limitů pro každého peera zvlášť</span>
+<span class="g">+ BIP434</span> <span class="k">vyjednávání funkcí mezi peery</span></pre></div>
+  </div>
+  <div class="card r" style="--d:4;margin-top:20px"><h3>Válka o data: OP_RETURN, Knots a BIP‑110</h3><ul>
+    <li class="neu">Core 30+ uvolnil <span class="term" data-tip="OP_RETURN|Výstup transakce pro libovolná data, která nejdou utratit. Core od verze 30 standardně přeposílá až ~100 kB, Knots drží limit 83 B a filtruje i další typy „spamu“ (inscriptions atd.).">OP_RETURN</span> až na 100 kB, Knots drží 83 B. Na Knots běží ~23&nbsp;% veřejných uzlů.</li>
+    <li class="neg"><b>BIP‑110</b> (dočasný soft fork omezující data) vyžadoval od bloku 961 632 v srpnu povinnou signalizaci. Uzly s BIP‑110 začaly <b>odmítat všechny bloky bez signálu</b>. Signalizovalo jen ~2,5&nbsp;% těžařů, takže tyto uzly odmítly hlavní řetězec a zůstaly na minoritní větvi, kde bloky skoro nepřibývaly. Prakticky se zasekly a musely BIP‑110 vypnout.</li>
+    <li class="neu"><span class="term" data-tip="Closed|Stav v repozitáři BIP pro návrhy, které se nepodařilo prosadit a nejsou dál aktivně sledovány. Návrh se nesmaže, ale je odložen.">„Uzavřen“</span> = status <i>Closed</i> v repozitáři BIP: návrh neuspěl a dál se neprosazuje</li></ul></div>
+  <div class="foot">Zdroje: Bitcoin Optech #436 (2026 Year‑in‑Review), Spark, Cointelegraph, Bitcoin Magazine</div>
+</section>
+
+<!-- ============ 24 LIGHTNING & ARK ============ -->
+<section class="slide tight" data-title="Lightning & Ark">
+  <div class="kicker r">Nad základní vrstvou · 1/2</div>
+  <h2 class="r" style="--d:1">Lightning a Ark</h2>
+  <div class="grid g2">
+    <div class="card r" style="--d:2"><h3>⚡ Lightning</h3><ul>
+      <li><b>Splicing</b> (ve specifikaci od března): změna velikosti kanálu, tedy přidání nebo odebrání peněz on-chain bez zavření. Core Lightning ho má zapnutý standardně.</li>
+      <li><b>Simple taproot channels</b> (květen): kanály přes Taproot a <span class="term" data-tip="MuSig2|Schnorrův vícepodpis: dva a více klíčů vytvoří jeden společný podpis, který na blockchainu vypadá jako obyčejný single-sig.">MuSig2</span>. Levnější a soukromější kooperativní zavření. Zatím jen neoznámené (soukromé) kanály.</li>
+      <li><b>Zero-fee commitments</b>: transakce kanálu nenese poplatek, doplatí ho až „dětská“ transakce při zavření. Konec dohadování o feerate a zbytečných nucených zavření.</li>
+      <li><b>BOLT12</b> (offers): statický, znovupoužitelný platební kód bez webserveru, soukromější. Nově doklad o zaplacení. <span class="term" data-tip="LND|Implementace Lightningu od firmy Lightning Labs, nejrozšířenější spolu s Core Lightning, Eclairem a LDK.">LND</span> už umí BOLT12 přijímat (zatím vypnuto), platit ještě ne.</li></ul></div>
+    <div class="card r" style="--d:3"><h3>🚢 Ark</h3><ul>
+      <li><b>Co to je:</b> mnoho uživatelů sdílí jeden on-chain výstup přes strom předpodepsaných transakcí. Každý vlastní svou část, tzv. <span class="term" data-tip="VTXO|Virtual UTXO, váš podíl na sdíleném výstupu. Dá se jednostranně vybrat on-chain i bez spolupráce serveru, jen dráž a pomaleji.">VTXO</span>, a může z ní kdykoli sám vystoupit. Bez kanálů a likvidity, snadný start.</li>
+      <li><b>Bark</b> = implementace Arku od firmy Second. Veřejný mainnet server od června.</li>
+      <li><b>Arké</b> a <b>Noah</b> = první peněženky nad Barkem. Ark přidaly i Ibis Wallet a Alby Hub (experimentálně).</li>
+      <li><b>Wavelength</b> = vrstva podobná Arku od Lightning Labs. Testnet v červenci, mainnet pro všechny v říjnu.</li></ul></div>
+  </div>
+  <div class="foot">Zdroj: Bitcoin Optech #436 (2026 Year‑in‑Review)</div>
+</section>
+
+<!-- ============ 25 COVENANTS & PRIVACY ============ -->
+<section class="slide tight" data-title="Covenanty & soukromí">
+  <div class="kicker r">Nad základní vrstvou · 2/2</div>
+  <h2 class="r" style="--d:1">Covenanty a soukromí</h2>
+  <div class="grid g2">
+    <div class="card r" style="--d:2"><h3>📜 Covenanty</h3>
+      <p class="small" style="margin-bottom:8px"><b>Covenant</b> = podmínka ve skriptu, která určuje nejen <i>kdo</i>, ale i <i>jak a kam</i> se mince smí utratit. Umožní trezory s časovou pojistkou, lepší Lightning (LN‑Symmetry), levnější Ark.</p><ul>
+      <li><b>CTV</b> (OP_CHECKTEMPLATEVERIFY, BIP‑119): mince jde utratit jen přesně předem danou transakcí (šablonou)</li>
+      <li><b>CSFS</b> (OP_CHECKSIGFROMSTACK): ověří podpis libovolných dat, nejen transakce</li>
+      <li><b>OP_TEMPLATEHASH</b> (BIP‑446): konkurenční šablonový opkód navržený pro Taproot. BIP‑448 ho spojuje s CSFS a OP_INTERNALKEY. Od července běží na signetu.</li>
+      <li class="neg">Aktivační okno CTV do 30. 3. 2027 s prahem 90&nbsp;%. Signalizace je prakticky nulová.</li></ul></div>
+    <div class="card r" style="--d:3"><h3>🕶️ Soukromí</h3><ul>
+      <li><b>Silent payments</b> (BIP‑352): jedna statická adresa <span class="mono btc">sp1…</span>, kterou můžete zveřejnit, a přesto každá platba přijde na jinou on-chain adresu. Žádné opakované použití a nikdo cizí platby nespojí.</li>
+      <li>Příjem: <b>Sparrow 2.5</b>, Ibis, Bull Bitcoin (exp.). Odesílání: Nunchuk, Electrum plugin, Breez SDK. V Bitcoin Core zatím ne.</li>
+      <li><b>FROST</b> (BIP‑445, prosinec): prahový Schnorrův podpis k‑z‑n. Multisig, který na blockchainu vypadá jako obyčejný single-sig: levnější a soukromější.</li></ul></div>
+  </div>
+  <div class="card r" style="--d:4;margin-top:18px"><p class="small"><b class="btc">Trend:</b> vývoj je živý, ale žádná změna konsenzu letos neprošla (od Taprootu 2021 žádná). Inovace se dějí v peněženkách, uzlech a na druhé vrstvě.</p></div>
+  <div class="foot">Zdroj: Bitcoin Optech #436 (2026 Year‑in‑Review), BIP‑119/352/445/446</div>
+</section>
+
+<!-- ============ 26 MINING ============ -->
+<section class="slide" data-title="Těžba">
+  <div class="kicker r">Těžba</div>
+  <h2 class="r" style="--d:1">Těžaři odcházejí k AI</h2>
+  <div class="grid" style="grid-template-columns:1.2fr .8fr;gap:40px">
+    <div class="card r" style="--d:2"><h3>Hashrate 2026 <span class="muted small">(měsíční průměr, EH/s)</span></h3>
+      <div class="bars" id="hashBars"></div>
+      <p class="tiny" style="margin-top:38px">ATH 1 153 EH/s (19. 10. 2025) · zdroj: Simple Mining (7denní průměry)</p>
+    </div>
+    <div class="card r" style="--d:3"><ul>
+      <li class="neg">Obtížnost do července −19,9&nbsp;% od vrcholu, třetí největší pokles éry ASIC</li>
+      <li class="neg"><span class="term" data-tip="Hashprice|Kolik vydělá těžař za jednotku výkonu za den (zde $/PH/den). Klesá s cenou BTC a poplatky a roste s nižší obtížností.">Hashprice</span> na rekordním dně ~22 $/PH/den</li>
+      <li class="neg">Hashrate meziročně −8&nbsp;%, poprvé od čínského zákazu 2021</li>
+      <li class="neu">Kótovaní těžaři ohlásili přes 70 mld $ kontraktů na AI a HPC</li>
+      <li class="pos"><span class="term" data-tip="Stratum V2|Nový protokol mezi těžařem a poolem: šifrované spojení a hlavně možnost, aby si výběr transakcí do bloku dělal sám těžař, ne pool. To posiluje decentralizaci a odolnost proti cenzuře.">Stratum V2</span>: první blok MARA, Braiins ho už provozuje</li></ul></div>
+  </div>
+  <div class="foot">Zdroje: Simple Mining, Hashrate Index, crypto.news, Bitcoin.com News, Luxor, Bitcoin Optech, oneminers</div>
+</section>
+
+<!-- ============ 27 SECURITY ============ -->
+<section class="slide tight" data-title="Bezpečnost">
+  <div class="kicker r">Bezpečnost</div>
+  <h2 class="r" style="--d:1">Rok rekordních krádeží</h2>
+  <div class="grid g2">
+    <div class="card hl r" style="--d:2"><h3>🔑 COLDCARD: seed, který nebyl náhodný</h3>
+      <p class="small">Chyba ve firmwaru od března 2021: seed se negeneroval z hardwarového generátoru náhodných čísel, ale ze softwarového. U Mk2/Mk3 to znamenalo jen ~<b>40 bitů</b> entropie místo 128.</p>
+      <div class="big red" style="margin:16px 0 6px"><span class="count" data-to="1778">0</span> BTC</div>
+      <p class="label">ukradeno z 8 600+ adres od 30. 7., bez phishingu a bez fyzického přístupu</p>
+      <p class="small" style="margin-top:12px"><b class="btc">Poučení:</b> oprava firmwaru nespraví už vygenerovaný seed, je nutné vytvořit nový. Entropie z kostek není paranoia.</p></div>
+    <div>
+      <div class="card r" style="--d:3"><h3>🏦 Binance: 6,3 mld $</h3>
+        <p class="small">29. 10. největší krádež krypta v historii (z toho 18 270 BTC). FBI ji připsala severokorejské skupině TraderTraitor/Lazarus. Binance škody kryla.</p></div>
+      <div class="card r" style="--d:4;margin-top:18px"><h3>📈 Celkově</h3>
+        <p class="small">Ztráty z hacků 2026 jsou víc než dvojnásobné proti 3,4 mld $ v roce 2025. Mezi další patří Bitget (387,5 mil. $).</p></div>
+      <div class="card r" style="--d:5;margin-top:18px;text-align:center"><p style="font-size:28px"><b>Not your keys, not your coins</b><br><span class="muted small">…a vaše klíče musí být opravdu náhodné.</span></p></div>
+    </div>
+  </div>
+  <div class="foot">Zdroje: Galaxy Research via ForkLog, Decrypt, TFTC (postmortem Coinkite), Al Jazeera, TRM Labs, Theta Capital, BTCC</div>
+</section>
+
+<!-- ============ 28 BEYOND ============ -->
+<section class="slide" data-title="Mimo bitcoin">
+  <div class="kicker r">Pro kontext · mimo bitcoin</div>
+  <h2 class="r" style="--d:1">Kam letos tekly peníze a pozornost</h2>
+  <div class="grid g3">
+    <div class="card r" style="--d:2"><div class="big">210 → <span class="count" data-to="310">0</span></div><div class="label">milionů adres drží stablecoiny. Za rok jich přibylo 100 milionů.</div></div>
+    <div class="card r" style="--d:3"><div class="big"><span class="count" data-to="503" data-pre="$">0</span> mld</div><div class="label">objem predikčních trhů za 10 měsíců, 16× víc než loni</div></div>
+    <div class="card r" style="--d:4"><div class="big"><span class="count" data-to="41" data-pre="$">0</span> mld</div><div class="label">tokenizovaná aktiva. <span class="term" data-tip="DTCC|Americký centrální depozitář, který eviduje, kdo vlastní americké akcie. V říjnu spustil tokenizované akcie, ETF a státní dluhopisy, tedy jejich verze evidované na blockchainu (vlastnictví i převody přes tokeny).">DTCC</span> spustil tokenizované akcie, ETF a dluhopisy.</div></div>
+    <div class="card r" style="--d:5"><div class="big red">−50 %</div><div class="label">hodnota memecoinů (36,5 → 18,8 mld $), žádný nový nedosáhl miliardy</div></div>
+    <div class="card r" style="--d:6"><div class="big red">ETH &lt; 2018</div><div class="label">ether začátkem prosince pod vrcholem cyklu z roku 2018</div></div>
+    <div class="card r" style="--d:7"><div class="big">2,7 → 1,5</div><div class="label">bilionu $: hodnota krypta bez stablecoinů za rok</div></div>
+  </div>
+  <div class="foot">Zdroje: Theta Capital (2026 in review), CoinEdition</div>
+</section>
+
+<!-- ============ 29 WATCH 2027 ============ -->
+<section class="slide tight" data-title="Rok 2027">
+  <div class="kicker r">Výhled</div>
+  <h2 class="r" style="--d:1">Co sledovat v roce 2027</h2>
+  <div class="grid" style="grid-template-columns:1.15fr .85fr;gap:34px">
+    <div class="tl">
+      <div class="it r" style="--d:2"><div class="d">1. 1.</div><div class="t">Termín pro samoprohlášení k DAC8 u stávajících klientů burz</div></div>
+      <div class="it r" style="--d:2"><div class="d">leden</div><div class="t">Účinnost GENIUS Act (stablecoiny v USA)</div></div>
+      <div class="it hot r" style="--d:3"><div class="d">konec ledna</div><div class="t">Balík post‑kvantových návrhů pro bitcoin</div></div>
+      <div class="it r" style="--d:4"><div class="d">30. 3.</div><div class="t">Končí aktivační okno CTV</div></div>
+      <div class="it r" style="--d:5"><div class="d">30. 4. / 30. 6.</div><div class="t">První hlášení DAC8 za rok 2026</div></div>
+      <div class="it hot r" style="--d:6"><div class="d">6.–8. 5.</div><div class="t">BTC Prague 2027, nové prostory v centru Prahy</div></div>
+      <div class="it r" style="--d:7"><div class="d">10. 7.</div><div class="t"><span class="term" data-tip="AMLR (nařízení EU 2024/1624)|Jednotné evropské protipraní nařízení, platí přímo od 10. 7. 2027. Regulovaní poskytovatelé nesmějí vést anonymní účty ani účty umožňující anonymní kryptoměny (privacy coins), KYC u všech klientů. Platby v hotovosti nad 10 000 € zakázány. Převody mezi vlastními peněženkami a P2P přímo nepokrývá.">EU AMLR</span>: konec anonymních kryptoúčtů u regulovaných poskytovatelů, strop 10 000 € na hotovostní platby</div></div>
+      <div class="it r" style="--d:8"><div class="d">průběžně</div><div class="t">Sazby Fedu · osud CLARITY Act · rezerva USA</div></div>
+    </div>
+    <div class="card hl r z" style="--d:4;align-self:center"><p class="muted small">další halving</p><div class="big btc" style="font-size:84px">~2028</div><p class="label">blok 1 050 000 · odměna 3,125 → 1,5625 BTC</p>
+      <div class="meter"><i data-w="67"></i></div><p class="tiny" style="margin-top:8px">2⁄3 cesty od halvingu 2024 (blok 840 000) · výška ~980 000</p></div>
+  </div>
+  <div class="foot">Zdroje: Theta Capital, Banky.cz, KPMG, Finance-loop, Bitcoin Optech, nařízení EU 2024/1624 (AMLR)</div>
+</section>
+
+<!-- ============ 30 OUTRO ============ -->
+<section class="slide" data-title="Závěr">
+  <div class="title-wrap">
+    <div class="kicker r">Shrnutí</div>
+    <h1 class="r" style="--d:1;font-size:104px">Cena padla.<br><span class="btc">Bloky jdou dál.</span></h1>
+    <p class="subtitle r" style="--d:2">Rok 2026 ukázal bitcoin jako rizikové makro aktivum, otestoval víru velkých držitelů a otevřel nejdůležitější technickou debatu od Taprootu. Síť mezitím vytěžila ~52 000 bloků bez přestávky.</p>
+    <p class="r" style="--d:3;margin-top:40px;font-size:42px">Díky! Otázky? <span class="btc">₿</span></p>
+  </div>
+  <div class="ticker r" style="--d:4"><div id="tick"></div></div>
+</section>
+
+<!-- ============ 31 SOURCES ============ -->
+<section class="slide" data-title="Zdroje">
+  <div class="kicker r">Zdroje</div>
+  <h2 class="r" style="--d:1;margin-bottom:18px">Hlavní zdroje</h2>
+  <div class="src r" style="--d:2">
+    <div><h3>Trh a cena</h3><ul>
+      <li><a href="https://www.coindesk.com/daybook-us/2026/12/18/bitcoin-s-year-in-summary-more-pain-less-gain" target="_blank" rel="noopener">CoinDesk: Bitcoin’s year in summary</a></li>
+      <li><a href="https://thetacapital.com/insights/weekly-newsletter/2026-in-review/" target="_blank" rel="noopener">Theta Capital: 2026 in review</a></li>
+      <li><a href="https://www.btcc.com/en-US/academy/crypto-trading/trading-guide/bitcoin-2026-review" target="_blank" rel="noopener">BTCC: Bitcoin 2026 Review</a></li>
+      <li><a href="https://www.theblock.co/news/markets/2026-02-05-bitcoin-sees-flash-crash-60000-388759" target="_blank" rel="noopener">The Block: flash crash 6. 2.</a></li>
+      <li><a href="https://www.theblock.co/news/markets/2026-06-30-bitcoin-etf-worst-month-yet-406802" target="_blank" rel="noopener">The Block: ETF červen</a> · <a href="https://theblock.co/news/markets/2026-12-01-spot-bitcoin-etfs-report-worst-month-on-record-november-447656" target="_blank" rel="noopener">listopad</a></li>
+      <li><a href="https://global.morningstar.com/en-gb/economy/us-federal-reserve-raises-rates-we-expect-cuts-next-year" target="_blank" rel="noopener">Morningstar: Fed 16. 9.</a></li>
+      <li><a href="https://theblock.co/news/markets/2026-12-04-standard-chartered-bitcoin-price-targets-revised-ai-quantum-risks-450663" target="_blank" rel="noopener">The Block: Standard Chartered</a></li>
+      <li><a href="https://theblock.co/news/business/2026-12-13-saylor-hints-at-another-bitcoin-buy-as-strategys-strc-buybacks-top-2-billion-this-quarter-455068" target="_blank" rel="noopener">The Block: Strategy a STRC</a></li></ul></div>
+    <div><h3>Regulace a Česko</h3><ul>
+      <li><a href="https://www.cnb.cz/cs/cnb-news/tiskove-zpravy/MiCA-CNB-udelila-kryptolicenci-11-subjektum" target="_blank" rel="noopener">ČNB: kryptolicence 11 subjektům</a></li>
+      <li><a href="https://www.banky.cz/clanky/krypto-obchody-za-rok-2026-maji-burzy-hlasit-financnimu-uradu/" target="_blank" rel="noopener">Banky.cz: DAC8 hlášení</a></li>
+      <li><a href="https://zpravy.kurzy.cz/866942-mica-naplno-procistila-krypto-trh-pro-investory-zacina-nova-era-vyberu-vitezu-a-porazenych/" target="_blank" rel="noopener">Kurzy.cz: MiCA pročistila trh</a></li>
+      <li><a href="https://www.cnb.cz/en/public/media-service/speeches-conferences-seminars/presentations-and-speeches/A-Central-Bank.-And-Bitcoin." target="_blank" rel="noopener">ČNB: Michl, A Central Bank. And Bitcoin.</a></li>
+      <li><a href="https://www.theblock.co/news/regulation/2026-09-15-this-one-stings-clarity-act-fails-senate-is-cryptos-biggest-regulatory-push-dead-415135" target="_blank" rel="noopener">The Block: CLARITY Act</a></li>
+      <li><a href="https://www.cryptotimes.io/2026/01/02/wallet-of-satoshi-blocks-custodial-services-across-eu/" target="_blank" rel="noopener">Crypto Times: Wallet of Satoshi v EU</a></li>
+      <li><a href="https://satoshi.jednadvacet.org" target="_blank" rel="noopener">Satoshi Monument</a> · <a href="https://jednadvacet.org/liga" target="_blank" rel="noopener">BTC Liga</a> · <a href="https://www.theblock.co/news/business/2026-06-03-ledger-researchers-find-flaw-in-chip-used-by-trezor-safe-7-trezor-says-user-funds-safe-403492" target="_blank" rel="noopener">TROPIC01</a></li>
+      <li><a href="https://www.proofofconference.com/blog/btc-prague-2027-guide.html" target="_blank" rel="noopener">BTC Prague 2027</a> · <a href="https://linky.fit/" target="_blank" rel="noopener">Linky</a> · <a href="https://www.orangepillsen.cz" target="_blank" rel="noopener">Orange Pillsen</a></li></ul></div>
+    <div><h3>Technologie a bezpečnost</h3><ul>
+      <li><a href="https://bitcoinops.org/en/newsletters/2026/12/18/" target="_blank" rel="noopener">Bitcoin Optech #436: Year‑in‑Review</a></li>
+      <li><a href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki" target="_blank" rel="noopener">BIP‑360</a> · <a href="https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki" target="_blank" rel="noopener">BIP‑361</a></li>
+      <li><a href="https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md" target="_blank" rel="noopener">SHRINCS draft BIP</a></li>
+      <li><a href="https://www.theblock.co/news/ecosystems/2026-12-17-bitcoin-developers-revise-post-quantum-upgrade-proposal-456053" target="_blank" rel="noopener">The Block: Waystone</a></li>
+      <li><a href="https://research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/" target="_blank" rel="noopener">Google Research: kvantové odhady</a></li>
+      <li><a href="https://openai.com/index/joint-statement-recent-advances-cryptography/" target="_blank" rel="noopener">OpenAI &amp; Anthropic: prohlášení 5. 12.</a></li>
+      <li><a href="https://www.tftc.io/coldcard-firmware-entropy-flaw-1779-btc-stolen-postmortem" target="_blank" rel="noopener">TFTC: postmortem COLDCARD</a></li></ul></div>
+  </div>
+  <div class="foot">Připraveno 19. 12. 2026 s pomocí AI asistenta Claude (Anthropic). Informace, ne investiční, právní ani daňové doporučení.</div>
+</section>
+
+</div></div>
+<div id="tip"><i class="x">✕</i><b></b><span></span></div>
+<div id="nav"><button id="bPrev" aria-label="Předchozí">←</button><button id="bFull" aria-label="Celá obrazovka">⛶</button><button id="bNext" aria-label="Další">→</button></div>
+<div id="counter"></div>
+<div id="toast"></div>
+<div id="hint">← → · F · A</div>
+
+<script>
+(function(){
+/* animace: systémové „omezit pohyb“ se respektuje, ale jde přebít klávesou A nebo adresou ?anim=1 */
+const sysReduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const qs=new URLSearchParams(location.search);
+let forced=null; try{forced=localStorage.getItem('btc26anim');}catch(e){}
+if(qs.get('anim')==='1')forced='on'; if(qs.get('anim')==='0')forced='off';
+let calm=forced?forced==='off':sysReduce;
+document.documentElement.classList.toggle('calm',calm);
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2600);}
+window.__toggleAnim=function(){calm=!calm;document.documentElement.classList.toggle('calm',calm);try{localStorage.setItem('btc26anim',calm?'off':'on');}catch(e){}
+  toast(calm?'Animace vypnuty (A = zapnout)':'Animace zapnuty (A = vypnout)');if(!calm)requestAnimationFrame(window.__draw);window.__replay&&window.__replay();};
+if(sysReduce&&!forced)setTimeout(()=>toast('Systém má zapnuté „omezit animace“, klávesa A je zapne'),1200);
+const stage=document.getElementById('stage');
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform='scale('+s+')';}
+addEventListener('resize',fit);fit();
+
+/* ---------- tooltips ---------- */
+const tip=document.getElementById('tip'),tipB=tip.querySelector('b'),tipS=tip.querySelector('span');
+let pinned=null;
+function showTip(el){
+  const raw=el.dataset.tip||'';const i=raw.indexOf('|');
+  tipB.textContent=i>=0?raw.slice(0,i):'';tipS.textContent=i>=0?raw.slice(i+1):raw;
+  tipB.style.display=i>=0?'block':'none';
+  tip.classList.add('show');
+  const r=el.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
+  let x=r.left+r.width/2-tw/2, y=r.bottom+10;
+  if(y+th>innerHeight-10) y=r.top-th-10;
+  x=Math.max(10,Math.min(innerWidth-tw-10,x)); y=Math.max(10,y);
+  tip.style.left=x+'px';tip.style.top=y+'px';
+}
+function hideTip(force){if(pinned&&!force)return;tip.classList.remove('show','pinned');if(pinned){pinned.classList.remove('on');pinned=null;}}
+document.addEventListener('mouseover',e=>{const el=e.target.closest('[data-tip]');if(el&&!pinned)showTip(el);});
+document.addEventListener('mouseout',e=>{const el=e.target.closest('[data-tip]');if(el&&!pinned&&!el.contains(e.relatedTarget))hideTip();});
+document.addEventListener('click',e=>{
+  if(e.target.closest('#tip .x')){hideTip(true);return;}
+  const el=e.target.closest('[data-tip]');
+  if(el){e.preventDefault();if(pinned===el){hideTip(true);return;}if(pinned)pinned.classList.remove('on');pinned=el;el.classList.add('on');showTip(el);tip.classList.add('pinned');return;}
+  if(!e.target.closest('#tip'))hideTip(true);
+});
+
+/* ---------- counters ---------- */
+const fmt=n=>Math.round(n).toLocaleString('cs-CZ').replace(/\u00a0/g,'\u2009');
+function runCounters(sl){
+  sl.querySelectorAll('.count').forEach((el,i)=>{
+    const to=+el.dataset.to,pre=el.dataset.pre||'',suf=el.dataset.suf||'';
+    const t0=performance.now()+350+i*90,dur=1500;
+    el.textContent=pre+'0'+suf;
+    function step(t){const p=Math.min(1,Math.max(0,(t-t0)/dur));const e=1-Math.pow(1-p,4);
+      el.textContent=pre+fmt(to*e)+suf; if(p<1&&sl.classList.contains('active'))requestAnimationFrame(step); else el.textContent=pre+fmt(to)+suf;}
+    requestAnimationFrame(step);
+  });
+}
+
+/* ---------- price chart ---------- */
+const pts=[["2026-01-01",87500],
+["2026-01-14",97861,"Maximum roku","97,9k · 14. 1.",-1,"14. 1.: maximum roku|Rok začal kolem 87,5k a v polovině ledna se cena krátce dotkla 97 861 $. Na tuto úroveň už se letos nevrátila."],
+["2026-02-06",60000,"Flash crash","60k · 6. 2.",1,"5.–6. 2.: flash crash na 60 000 $|Za týden skoro −30 %. Likvidace pákových pozic za ~2,6 mld $ (většinou longy), odliv z ETF přes 900 mil. $ za dva dny a IBIT měl druhý nejhorší den v historii (−13 %). Fortune a CoinDesk spekulovaly o krachu pákových sázek hongkongských hedge fondů. Fear & Greed na historických 5. Cena se ještě týž den odrazila zpět nad 65–70k."],
+["2026-03-31",68200],
+["2026-05-06",82800,"Jarní odraz","82,8k",-1,"Začátek května: jarní odraz ke ~82,8k|Po únorovém dnu se trh zotavil. Od 15. 5. ale začal rekordní 13denní odliv z ETF a Strategy poprvé od roku 2022 prodala BTC (32 BTC na dividendy)."],
+["2026-06-30",58600],
+["2026-07-01",57748,"Letní dno","57,7k · 1. 7.",1,"1. 7.: letní dno ~57,7k|Červen: rekordní odliv z ETF −4,5 mld $ (IBIT −3,55 mld $). Analytici zmiňovali rotaci kapitálu kvůli makru a historickému IPO SpaceX. Citi stáhla 12měsíční výhled na 81,8k."],
+["2026-08-31",78600],
+["2026-09-21",87364,"Vrchol léta","87,4k · 21. 9.",-1,"21. 9.: vrchol letní rally 87,4k|Srpen +25 %, září +6 %. V srpnu i Standard Chartered psal, že jeho cíl 100k může být „příliš nízký“. Trh přitom přečkal i krach CLARITY Act (15. 9.) a první zvýšení sazeb Fedu (16. 9.). Od října ale následoval obrat."],
+["2026-09-30",83600],
+["2026-10-31",77500,"Hack Binance","29. 10.",-1,"29. 10.: hack Binance|Největší krádež krypta v historii: 6,3 mld $ včetně 18 270 BTC, připsána severokorejské skupině Lazarus/TraderTraitor. Následoval rekordní listopadový odliv z ETF −6,2 mld $ a cena za listopad −23 %."],
+["2026-11-21",55000],["2026-11-30",59400],
+["2026-12-05",40800,"AI/kvantová panika","~40,8k · 5. 12.",1,"2.–5. 12.: AI a kvantová panika|2. 12. varování NSA, 3. 12. vývojáři prohlásili post-kvantové podpisy prioritou, 4. 12. Standard Chartered snížil cíle kvůli AI a kvantům, 5. 12. společné prohlášení OpenAI a Anthropic. Za tři dny −28 %, nejníž od začátku 2024."],
+["2026-12-18",44400]];
+const W=1420,H=600,L=80,R=30,T=30,B=50,ymin=30000,ymax=105000;
+const d0=new Date("2026-01-01"),d1=new Date("2026-12-31");
+const X=d=>L+(new Date(d)-d0)/(d1-d0)*(W-L-R), Y=v=>T+(1-(v-ymin)/(ymax-ymin))*(H-T-B);
+(function buildChart(){
+  const ax=document.getElementById('axes');let s='';
+  for(let v=40000;v<=100000;v+=20000){s+=`<line class="ax" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-12}" y="${Y(v)+5}" text-anchor="end">${v/1000}k</text>`;}
+  ["led","úno","bře","dub","kvě","čvn","čvc","srp","zář","říj","lis","pro"].forEach((m,i)=>{const x=X(new Date(2026,i,15));s+=`<text x="${x}" y="${H-15}" text-anchor="middle">${m}</text>`;});
+  ax.innerHTML=s;
+  const P=pts.map(p=>[X(p[0]),Y(p[1])]);const n=P.length,dx=[],m=[],t=[];
+  for(let i=0;i<n-1;i++){dx[i]=P[i+1][0]-P[i][0];m[i]=(P[i+1][1]-P[i][1])/dx[i];}
+  t[0]=m[0];t[n-1]=m[n-2];
+  for(let i=1;i<n-1;i++){t[i]=(m[i-1]*m[i]<=0)?0:(m[i-1]+m[i])/2;}
+  for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=t[i+1]=0;continue;}const a=t[i]/m[i],b=t[i+1]/m[i],h=a*a+b*b;if(h>9){const k=3/Math.sqrt(h);t[i]=k*a*m[i];t[i+1]=k*b*m[i];}}
+  let d=`M${P[0][0]},${P[0][1]}`;
+  for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=` C${P[i][0]+h},${P[i][1]+t[i]*h} ${P[i+1][0]-h},${P[i+1][1]-t[i+1]*h} ${P[i+1][0]},${P[i+1][1]}`;}
+  document.getElementById('pLine').setAttribute('d',d);
+  document.getElementById('pArea').setAttribute('d',d+` L${P[n-1][0]},${H-B} L${P[0][0]},${H-B} Z`);
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  let a='';
+  pts.forEach(p=>{if(!p[2])return;const x=X(p[0]),y=Y(p[1]),dir=p[4],ty=y+dir*58;
+    const anchor=x>W-200?'end':(x<L+100?'start':'middle');
+    a+=`<g class="ann hit" data-x="${x}" data-tip="${esc(p[5])}"><rect x="${x-80}" y="${Math.min(y,ty)-34}" width="160" height="${Math.abs(ty-y)+64}" fill="transparent"/>
+      <line x1="${x}" y1="${y}" x2="${x}" y2="${ty-dir*18}" stroke="#f7931a" stroke-dasharray="3 4"/><circle class="dot" cx="${x}" cy="${y}" r="8" fill="#0b0c10" stroke="#f7931a" stroke-width="3"/>
+      <text x="${x}" y="${ty}" text-anchor="${anchor}">${p[2]} <tspan class="ib">ⓘ</tspan></text><text class="v" x="${x}" y="${ty+20}" text-anchor="${anchor}">${p[3]}</text></g>`;});
+  const lp=P[n-1];
+  a+=`<g class="ann" data-x="${lp[0]}"><circle cx="${lp[0]}" cy="${lp[1]}" r="8" fill="#f7931a"><animate attributeName="r" values="8;18;8" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.2;1" dur="2s" repeatCount="indefinite"/></circle></g>`;
+  a+=`<g class="ann" data-x="${lp[0]}"><text x="${W-R}" y="${T+10}" text-anchor="end" style="font-size:18px">teď (18. 12.)</text><text class="v" x="${W-R}" y="${T+40}" text-anchor="end" style="font-size:26px">~44,4k $</text></g>`;
+  document.getElementById('anns').innerHTML=a;
+})();
+function runChart(){
+  const ln=document.getElementById('pLine');const len=ln.getTotalLength();
+  ln.style.transition='none';ln.style.strokeDasharray=len;ln.style.strokeDashoffset=len;ln.getBoundingClientRect();
+  ln.style.transition='stroke-dashoffset 3.2s cubic-bezier(.45,.05,.35,1) .4s';ln.style.strokeDashoffset=0;
+  const anns=[...document.querySelectorAll('#anns .ann')];anns.forEach(a=>a.classList.remove('on'));
+  anns.forEach(a=>{const frac=(+a.dataset.x-L)/(W-L-R);setTimeout(()=>{if(slides[cur].dataset.chart)a.classList.add('on')},400+frac*3200);});
+}
+function runGauge(on){const n=document.getElementById('needle');n.style.transform=on?'rotate('+(-90+4/100*180)+'deg)':'rotate(-90deg)';}
+
+const hash=[["led",1040],["úno",1014],["bře",984],["dub",957],["kvě",986],["čvn",922],["čvc",900],["srp",911],["zář",944],["říj",1024],["lis",994],["pro",982]];
+(function(){const el=document.getElementById('hashBars');const mn=850,mx=1080;
+  el.innerHTML=hash.map((h,i)=>`<div class="bar" style="--d:${i}"><b>${h[1]}</b><i data-h="${((h[1]-mn)/(mx-mn)*100).toFixed(0)}" class="${h[1]<950?'red':''}"></i><span>${h[0]}</span></div>`).join('');})();
+function runBars(sl,on){
+  sl.querySelectorAll('.bar i').forEach(i=>i.style.height=on?Math.max(3,+i.dataset.h)+'%':'0');
+  sl.querySelectorAll('.meter i,.hbar .tr i').forEach(i=>i.style.width=on?i.dataset.w+'%':'0');}
+
+(function(){const items=["Maximum 97 861 $","Minimum ~40 800 $","Fear & Greed 4/100","ETF −6,2 mld $ v listopadu","Strategy 853 500 BTC","MiCA naostro od 1. 7.","DAC8 od 1. 1.","ČNB: 11 licencí","CLARITY Act 49:50","Cluster mempool v Core 31","BIP‑110 uzavřen","BIP‑360 · BIP‑361 · SHRINCS · Waystone","Hashrate ~980 EH/s","COLDCARD −1 778 BTC","Binance −6,3 mld $","Braiins Forge Axe 4,8 TH/s","TROPIC01 v Trezor Safe 7","Satoshi Monument: 1 BTC za týden","BTC Liga 2026/27","Orange Pillsen 23. 4. 🧡","BTC Prague 6.–8. 5. 2027"];
+  const s=items.map(t=>'<span style="margin:0 28px">₿ '+t+'</span>').join('');document.getElementById('tick').innerHTML=s+s;})();
+
+const prog=document.getElementById('progress'),cnt=document.getElementById('counter');
+function go(n,fromHash){
+  n=Math.max(0,Math.min(slides.length-1,n));
+  hideTip(true);
+  slides.forEach((s,i)=>{s.classList.toggle('active',i===n);s.classList.toggle('prev',i<n);if(i!==n)runBars(s,false);});
+  cur=n;const sl=slides[n];
+  prog.style.width=((n+1)/slides.length*100)+'%';
+  cnt.textContent=(n+1)+' / '+slides.length+' · '+(sl.dataset.title||'');
+  runCounters(sl); runBars(sl,true);
+  if(sl.dataset.chart)runChart();
+  runGauge(!!sl.dataset.gauge);
+  if(!fromHash)history.replaceState(null,'','#'+(n+1));
+}
+const next=()=>go(cur+1),prev=()=>go(cur-1);
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){hideTip(true);return;}
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home')go(0); else if(e.key==='End')go(slides.length-1);
+  else if(e.key==='f'||e.key==='F')toggleFull();
+  else if(e.key==='a'||e.key==='A')window.__toggleAnim();
+});
+function toggleFull(){if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();else document.exitFullscreen();}
+document.getElementById('bNext').onclick=e=>{e.stopPropagation();next();};document.getElementById('bPrev').onclick=e=>{e.stopPropagation();prev();};document.getElementById('bFull').onclick=toggleFull;
+let tx=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60)(dx<0?next:prev)();tx=null;});
+addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1))-1;if(!isNaN(n)&&n!==cur)go(n,true);});
+const start=parseInt(location.hash.slice(1))-1;
+requestAnimationFrame(()=>go(isNaN(start)?0:start,true));
+window.__replay=()=>go(cur,true);
+
+/* ---------- background ---------- */
+const cv=document.getElementById('bg'),cx=cv.getContext('2d');
+
+let bw,bh,dpr,blocks=[],chain=[];
+function resize(){dpr=Math.min(2,devicePixelRatio||1);bw=innerWidth;bh=innerHeight;cv.width=bw*dpr;cv.height=bh*dpr;cv.style.width=bw+'px';cv.style.height=bh+'px';cx.setTransform(dpr,0,0,dpr,0,0);
+  blocks=[];const n=Math.round(bw*bh/38000);for(let i=0;i<n;i++)blocks.push({x:Math.random()*bw,y:Math.random()*bh,s:6+Math.random()*16,v:.08+Math.random()*.35,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.004,a:.04+Math.random()*.12});
+  chain=[];for(let i=0;i<Math.ceil(bw/120)+3;i++)chain.push({x:i*120});}
+addEventListener('resize',resize);resize();
+let t=0,flash=0;
+function draw(){
+  t++;cx.clearRect(0,0,bw,bh);
+  const g=cx.createRadialGradient(bw*.8,bh*.15,0,bw*.8,bh*.15,bw*.7);g.addColorStop(0,'rgba(247,147,26,.10)');g.addColorStop(1,'rgba(247,147,26,0)');cx.fillStyle=g;cx.fillRect(0,0,bw,bh);
+  for(const b of blocks){b.x-=b.v;b.r+=b.vr;if(b.x<-30){b.x=bw+30;b.y=Math.random()*bh;}
+    cx.save();cx.translate(b.x,b.y);cx.rotate(b.r);cx.strokeStyle='rgba(247,147,26,'+b.a+')';cx.lineWidth=1.2;cx.strokeRect(-b.s/2,-b.s/2,b.s,b.s);cx.restore();}
+  const y=bh-70;cx.lineWidth=1;
+  if(t%600===0)flash=1; flash*=.97;
+  for(const c of chain){c.x-=.25;if(c.x<-120)c.x+=chain.length*120;}
+  const sorted=[...chain].sort((a,b)=>a.x-b.x);
+  for(let i=0;i<sorted.length;i++){const c=sorted[i];const last=i===sorted.length-1;
+    cx.strokeStyle=last?'rgba(247,147,26,'+(.15+flash*.6)+')':'rgba(247,147,26,.12)';
+    cx.strokeRect(c.x,y,44,28);
+    if(i<sorted.length-1){cx.beginPath();cx.moveTo(c.x+44,y+14);cx.lineTo(sorted[i+1].x,y+14);cx.stroke();}}
+  if(!document.documentElement.classList.contains('calm'))requestAnimationFrame(draw);
+}
+window.__draw=draw;draw();
+})();
+</script>
+</body>
+</html>

@@ -75,6 +75,13 @@ ol.shelf { list-style: none; margin: 0; padding: 0; background: var(--surface); 
 .status.free { color: var(--ok); background: var(--ok-bg); }
 .status.lent { color: var(--busy); background: var(--busy-bg); }
 .empty { padding: 24px 20px; color: var(--muted); }
+.talks { display: grid; gap: 10px; }
+.talks h2 { font-family: var(--display); font-weight: 400; font-size: 24px; margin: 0; }
+.talk { display: grid; grid-template-columns: 8px 1fr auto; gap: 18px; align-items: center; padding: 16px 20px 16px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; color: inherit; text-decoration: none; }
+.talk:hover { border-color: var(--accent); }
+.talk:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.talk .spine { background: var(--accent); }
+.talk .open { font-size: 13px; font-weight: 600; color: var(--accent); white-space: nowrap; }
 footer { font-size: 13px; color: var(--muted); }
 @media (max-width: 520px) {
   .book { grid-template-columns: 6px 1fr; row-gap: 10px; }
@@ -101,6 +108,15 @@ footer { font-size: 13px; color: var(--muted); }
   </div>
 
   <ol class="shelf" id="shelf"></ol>
+
+  <section class="talks" aria-labelledby="talks-h">
+    <h2 id="talks-h">Presentations</h2>
+    <a class="talk" href="prezentace/bitcoin-2026/">
+      <span class="spine"></span>
+      <span class="info"><span class="title">Bitcoin 2026: rok v kostce</span><span class="author">Price and sentiment, regulation (EU, CZ, USA), technology, the Czech scene · December 2026 · CZ</span></span>
+      <span class="open">Open →</span>
+    </a>
+  </section>
 
   <footer>Plzeň bitcoin community lending shelf.</footer>
 </div>
