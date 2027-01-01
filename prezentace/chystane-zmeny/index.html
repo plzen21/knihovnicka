@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitcoin po prosinci 2026</title>
+<meta name="claude:search" content="Webová prezentace o 15 slajdech o chystaných změnách v Bitcoinu po prosinci 2026: post-kvantové podpisy, návrhy Waystone a Hashstone, BIP-360, BIP-361, nové termíny NIST a kde novinky sledovat. Tmavé slajdy s bitcoinovou oranžovou, animované časové osy, pruhy velikostí podpisů a odpočty dnů, řečnické poznámky se zdroji.">
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--panel:#1a2130;--line:#2a3345;--ink:#eef2f7;--mute:#a9b4c2;--dim:#5c677d;--or:#f7931a;--ye:#ffd166;--re:#ef476f;--te:#2ec4b6;--mono:"Courier New",Consolas,monospace;--sans:"Segoe UI",Inter,system-ui,-apple-system,Roboto,Arial,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#05070b;color:var(--ink);font:16px/1.5 var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent}
+#vp{position:fixed;inset:0;overflow:hidden;touch-action:pan-y}
+#stage{width:1280px;height:720px;position:absolute;left:50%;top:50%;transform-origin:center;background:var(--bg);overflow:hidden}
+.s{position:absolute;inset:0;padding:52px 72px 60px;display:none;flex-direction:column;background:var(--bg)}
+.s.on{display:flex}
+.k{color:var(--or);font-size:20px;font-weight:600;margin:0 0 10px}
+h1{font-size:64px;line-height:1.04;margin:0;font-weight:800}
+h2{font-size:44px;line-height:1.06;margin:0 0 22px;font-weight:800}
+p{margin:0}
+.lead{font-size:25px;color:var(--mute);line-height:1.35}
+.big{font-size:29px;line-height:1.35}
+.or{color:var(--or)}.ye{color:var(--ye)}.re{color:var(--re)}.te{color:var(--te)}.mu{color:var(--mute)}
+.mono{font-family:var(--mono)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.card{background:var(--panel);border-radius:14px;padding:20px 24px}
+.card h3{margin:0 0 8px;font-size:24px;line-height:1.15}
+.card p{font-size:19px;color:var(--mute);line-height:1.4}
+.yr{font-family:var(--mono);color:var(--or);font-size:20px;font-weight:700;margin-bottom:6px}
+ul.b{margin:0;padding:0;list-style:none}
+ul.b li{font-size:22px;line-height:1.33;padding:8px 0 8px 30px;position:relative}
+ul.b li::before{content:"";position:absolute;left:4px;top:19px;width:10px;height:10px;border-radius:50%;background:var(--or)}
+ul.b li small{display:block;color:var(--mute);font-size:18px}
+.src{font-size:15px;color:var(--dim);margin-top:auto;padding-top:8px}
+.foot{position:absolute;left:72px;right:72px;bottom:20px;display:flex;justify-content:space-between;font-size:14px;color:var(--dim);pointer-events:none}
+#bar{position:absolute;left:0;bottom:0;height:4px;background:var(--or);transition:width .3s}
+button.x{font:600 17px var(--sans);color:var(--bg);background:var(--or);border:0;border-radius:10px;padding:10px 18px;cursor:pointer;min-height:44px}
+button.x.g{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+button.x:focus-visible,input:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+input.t{font:20px var(--mono);background:#0008;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;width:100%;min-height:48px}
+canvas{display:block;width:100%;height:100%}
+
+/* title */
+.title{justify-content:center;background:radial-gradient(900px 600px at 85% 60%,#f7931a22,transparent 70%),var(--bg)}
+.title h1{font-size:84px;max-width:860px}
+.title .lead{margin-top:26px;max-width:740px}
+.title .who{margin-top:44px;font-size:22px;color:var(--mute)}
+.coin{position:absolute;right:70px;top:150px;width:380px;height:380px;animation:spin 9s ease-in-out infinite}
+@keyframes spin{0%,70%{transform:rotateY(0)}85%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+.hashrain{position:absolute;left:72px;right:72px;bottom:60px;font:15px var(--mono);color:#f7931a55;white-space:nowrap;overflow:hidden}
+
+/* enigma */
+.crib{font-family:var(--mono);font-size:23px;line-height:1}
+.crib .row{display:flex;gap:2px;margin:6px 0;position:relative;height:36px}
+.crib .row span{width:24px;height:36px;display:grid;place-items:center;border-radius:5px;flex:none}
+.crib .c span{background:#ffffff14;color:var(--mute)}
+.crib .w{transition:transform .35s ease}
+.crib .w span{background:#f7931a26;color:var(--ink)}
+.crib .w span.x{background:var(--re);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chips i{font:700 15px var(--mono);font-style:normal;width:40px;height:30px;display:grid;place-items:center;border-radius:6px}
+.chips .n{background:#ef476f33;color:var(--re)}.chips .y{background:#2ec4b633;color:var(--te)}
+
+/* otp */
+.dg{font-family:var(--mono);font-size:22px;letter-spacing:1px}
+.lr{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;margin:7px 0}
+.lr b{font:600 17px var(--sans);color:var(--mute)}
+.lr .v{background:#ffffff0c;border-radius:8px;padding:8px 12px;min-height:44px;word-break:break-all;transition:opacity .5s,background .5s}
+.lr.key .v{background:#ef476f26;color:var(--re)}
+.lr.ok .v{background:#2ec4b626;color:var(--te)}
+.lr.fade .v{opacity:.15}
+.rule{border-top:2px dashed var(--line);margin:8px 0}
+
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tl div{border-top:4px solid var(--or);padding-top:10px}
+.tl div.bad{border-color:var(--re)}.tl div.fin{border-color:var(--te)}
+.tl b{display:block;font-family:var(--mono);font-size:21px;color:var(--or)}
+.tl div.bad b{color:var(--re)}.tl div.fin b{color:var(--te)}
+.tl span{font-size:16.5px;color:var(--mute);line-height:1.33;display:block;margin-top:3px}
+.vres{font:22px var(--mono);display:flex;gap:3px;flex-wrap:wrap}
+.vres span{width:24px;height:34px;display:grid;place-items:center;border-radius:4px;background:#ffffff0c}
+.vres span.h{background:var(--te);color:var(--bg);font-weight:700}
+.vres span.g{background:#f7931a33;color:var(--or)}
+
+/* nonce demo */
+.demo{background:var(--panel);border-radius:14px;padding:18px 22px;font:18px/1.45 var(--mono)}
+.demo .st{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:8px 0;opacity:.18;transition:opacity .4s}
+.demo .st.on{opacity:1}
+.demo .st > b{font:800 20px var(--sans);color:var(--or)}
+.demo .lab{font:600 18px var(--sans);color:var(--ink);display:block;margin-bottom:2px}
+.demo .hx{color:var(--mute);word-break:break-all}
+.hl{background:var(--re);color:#fff;border-radius:4px;padding:0 4px}
+.okk{background:var(--te);color:var(--bg);border-radius:4px;padding:0 4px;font-weight:700}
+
+/* curve */
+.cv{background:var(--panel);border-radius:14px;padding:14px;display:flex;flex-direction:column}
+.cv p{font-size:17px;color:var(--mute);margin-top:8px}
+.cv .c{flex:1;position:relative}
+.cv canvas{position:absolute;inset:0}
+
+/* brute */
+.brute{background:var(--panel);border-radius:14px;padding:22px 26px;margin-bottom:22px}
+.brute .num{font:700 30px var(--mono);color:var(--ye);word-break:break-all}
+.brute .pct{font:700 30px var(--mono);color:var(--re);word-break:break-all}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.nums .card b{display:block;font-size:46px;line-height:1.05;font-weight:800;color:var(--ye)}
+.nums .card b sup{font-size:26px}
+
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.split .card{padding:24px 28px}
+.split .no{border-top:5px solid var(--te)}.split .yes{border-top:5px solid var(--re)}
+.qt{width:100%;border-collapse:collapse;font-size:21px}
+.qt td,.qt th{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.qt th{color:var(--mute);font-weight:600;font-size:17px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 30px}
+.tips div{font-size:22px;padding:14px 18px;background:var(--panel);border-radius:12px;line-height:1.3}
+.tips div b{color:var(--or)}
+.end{justify-content:center;background:radial-gradient(800px 600px at 80% 50%,#f7931a2a,transparent 70%),var(--bg)}
+.end h1{font-size:96px}
+.refs{columns:2;column-gap:40px;font-size:15.5px;color:var(--mute);line-height:1.4}
+.refs p{margin:0 0 9px;break-inside:avoid}
+.refs b{color:var(--ink);font-weight:600}
+
+/* controls */
+#nav{position:fixed;right:10px;bottom:10px;display:flex;gap:6px;z-index:6;opacity:.35;transition:opacity .3s}
+#nav:hover,#nav.show{opacity:1}
+#nav button{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:#0d1117e6;color:var(--ink);font:700 18px var(--sans);cursor:pointer}
+#notes{position:fixed;left:0;right:0;bottom:0;height:42%;background:#0b0f16;border-top:3px solid var(--or);display:none;padding:14px max(18px,4vw) 70px;overflow:auto;z-index:5}
+#notes.on{display:block}
+#nh{display:flex;justify-content:space-between;gap:16px;font-size:15px;color:var(--mute);margin-bottom:8px;flex-wrap:wrap}
+#nh b{color:var(--or)}
+.nt{font-size:19px;line-height:1.5;max-width:1100px}
+.nt p{margin:0 0 10px}.nt ul{margin:0 0 10px;padding-left:22px}.nt li{margin:0 0 4px}.nt b{color:var(--ye)}
+#script{position:fixed;inset:0;background:var(--bg);overflow:auto;display:none;z-index:9;padding:30px max(18px,6vw)}
+#script.on{display:block}
+#script h2{font-size:28px;margin:34px 0 10px;color:var(--or)}
+#script .t{color:var(--mute);font-size:15px}
+#script p,#script li{font-size:18px;line-height:1.55;max-width:900px}
+#script b{color:var(--ye)}
+
+/* phone portrait: all slides stacked */
+body.list{overflow:auto}
+body.list #vp,body.list #nav{display:none}
+#list{display:none}
+body.list #list{display:block;padding:14px 12px 40px}
+#list h1.lt{font-size:26px;margin:4px 4px 4px}
+#list p.lh{font-size:15px;color:var(--mute);margin:0 4px 16px}
+.w{position:relative;overflow:hidden;border-radius:10px;margin:0 0 8px;box-shadow:0 0 0 1px var(--line)}
+.w > .in{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+.w .s{display:flex}
+#list details{margin:0 2px 26px;background:var(--panel);border-radius:10px;padding:4px 14px}
+#list summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--or);cursor:pointer}
+#list .nt{font-size:16px;padding-bottom:10px}
+@media print{body{overflow:visible;background:#fff;color:#000}#vp,#notes,#nav,#list{display:none!important}#script{position:static;display:block;background:#fff;color:#000}#script h2,#script b{color:#000}}
+@media(prefers-reduced-motion:reduce){#bar,.crib .w{transition:none}.coin{animation:none}}
+</style>
+<style>
+.title h1{font-size:72px;max-width:760px}
+.title .lead{max-width:700px}
+.srcl{font-size:14px;color:var(--dim);margin-top:auto;padding-top:8px}
+.srcl a{color:var(--dim)}
+a{color:var(--or)}
+.ev{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 18px;align-items:start}
+.ev .d{font:700 20px var(--mono);color:var(--or);padding-top:4px;text-align:right}
+.ev .t{font-size:21px;line-height:1.32;padding:4px 0 8px;border-left:3px solid var(--line);padding-left:16px;opacity:.15;transition:opacity .5s}
+.ev .t.on{opacity:1}
+.ev .t b{color:var(--ink)}
+.ev .t span{color:var(--mute)}
+.ev .gov{color:var(--te)}.ev .dev{color:var(--ye)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.kv .card{border-top:5px solid var(--te)}
+.kv .card.q{border-top-color:var(--re)}
+.kv ul.b li{font-size:20px}
+.dl{display:flex;flex-direction:column;gap:12px}
+.dl .r{display:grid;grid-template-columns:190px minmax(0,1fr) 190px;gap:16px;align-items:center;background:var(--panel);border-radius:12px;padding:12px 18px}
+.dl .r b{font:700 22px var(--mono);color:var(--or)}
+.dl .r p{font-size:20px;line-height:1.3}
+.dl .r small{display:block;color:var(--mute);font-size:16px}
+.dl .r i{font:700 20px var(--mono);font-style:normal;color:var(--ye);text-align:right}
+.dl .r.no b{color:var(--dim)}.dl .r.no i{color:var(--re)}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bars .r{display:grid;grid-template-columns:260px minmax(0,1fr) 120px;gap:14px;align-items:center}
+.bars .r b{font-size:19px;font-weight:600;line-height:1.2}
+.bars .r b small{display:block;color:var(--mute);font-weight:400;font-size:15px}
+.bars .tr{height:30px;background:#ffffff0a;border-radius:6px;overflow:hidden}
+.bars .f{height:100%;width:0;border-radius:6px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.bars .r i{font:700 20px var(--mono);font-style:normal;text-align:right}
+.blocks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.blk{background:var(--panel);border-radius:14px;padding:16px 18px}
+.blk h3{font-size:21px;margin:0 0 4px}
+.blk p{font-size:16px;color:var(--mute)}
+.blk .g{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:12px 0 8px;aspect-ratio:1.35}
+.blk .g i{background:#ffffff08;border-radius:3px}
+.blk .g i.on{background:var(--or)}
+.blk .n{font:700 30px var(--mono);color:var(--ye)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.steps .card{opacity:.2;transition:opacity .5s;display:flex;flex-direction:column;gap:6px}
+.steps .card.on{opacity:1}
+.steps .card h3{font-size:21px}
+.steps .card p{font-size:17px}
+.pill{display:inline-block;font:700 14px var(--sans);padding:3px 10px;border-radius:20px;margin-top:auto;align-self:flex-start}
+.pill.y{background:#2ec4b633;color:var(--te)}.pill.n{background:#ef476f33;color:var(--re)}
+.ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:8px 0 18px}
+.ph div{padding:14px 18px;border-top:6px solid var(--or);font-size:18px;line-height:1.35}
+.ph div:nth-child(2){border-color:var(--ye)}.ph div:nth-child(3){border-color:var(--re)}
+.ph b{display:block;font-size:21px;margin-bottom:4px}
+.ph span{color:var(--mute)}
+.who{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.who .card{padding:16px 18px}
+.who .card h3{font-size:22px;margin:0 0 2px}
+.who .card .h{font:600 14px var(--mono);color:var(--or);margin-bottom:6px;display:block}
+.who .card p{font-size:17px;line-height:1.35}
+.cnt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.cnt .card b{display:block;font:800 48px var(--sans);color:var(--ye);line-height:1}
+.cnt .card b.na{color:var(--re);font-size:40px}
+.cnt .card p{font-size:17px;margin-top:6px}
+.follow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 26px}
+.follow div{background:var(--panel);border-radius:12px;padding:14px 18px}
+.follow b{display:block;font-size:22px;color:var(--ink)}
+.follow span{display:block;font:15px var(--mono);color:var(--or);margin:2px 0 4px;word-break:break-all}
+.follow p{font-size:17px;color:var(--mute);line-height:1.35}
+.refs a{color:var(--mute)}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+
+<section class="s title" data-t="0:00">
+  <svg class="coin" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#f7931a"/><circle cx="100" cy="100" r="96" fill="none" stroke="#ffd166" stroke-width="3" opacity=".6"/><path d="M100 18a82 82 0 0 1 0 164" fill="#00000022"/><text x="100" y="136" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="120" fill="#0d1117" transform="rotate(14 100 100)">₿</text></svg>
+  <p class="k">Orangepillsen · minikonference · 6. 2. 2027</p>
+  <h1>Bitcoin po prosinci 2026</h1>
+  <p class="lead" style="margin-top:24px">Co se chystá, kdo za tím stojí, co to stojí a jaké termíny opravdu existují.</p>
+  <p class="by" style="margin-top:40px;font-size:22px;color:var(--mute)">Michal Sýkora</p>
+  <p class="srcl" id="asof" style="position:absolute;left:72px;bottom:52px">Stav k 1. 1. 2027. Vše se rychle mění, odkazy na zdroje jsou u každého slajdu.</p>
+</section>
+
+<section class="s" data-t="0:30" data-a="ev">
+  <p class="k">Co se stalo</p>
+  <h2>Prosinec, který zrychlil všechno</h2>
+  <div class="ev" id="ev">
+    <div class="d">2. 12.</div><div class="t"><b class="gov">ONCD, NSA a CISA:</b> AI laboratoře našly nové slabiny v části dnešní kryptografie s veřejným klíčem. <span>Anthropic a OpenAI potvrdily nezávislé nálezy. Podle úřadů nejde o „bezprostřední a plošnou hrozbu“.</span></div>
+    <div class="d">3. 12.</div><div class="t"><b class="dev">9 vývojářů Bitcoinu:</b> post-kvantové podpisy jsou teď naše priorita číslo jedna. <span>Konkrétní návrhy slíbili do konce ledna 2027.</span></div>
+    <div class="d">7. 12.</div><div class="t"><b class="dev">Antoine Poinsot a další:</b> první návrh P2MR + SHRINCS + P-521 s „Tripwire“ pojistkou.</div>
+    <div class="d">17.–19. 12.</div><div class="t"><b class="dev">Waystone</b> (Pieter Wuille) a konkurenční <b class="dev">Hashstone</b> (James O'Beirne). <span>Spor: smí zůstat samotná secp256k1?</span></div>
+    <div class="d">30. 12.</div><div class="t"><b class="gov">Pět úřadů USA + NIST:</b> zrychlené termíny, křivky pod 384 bitů zastaralé hned. <b class="dev">Matt Corallo:</b> kompromis Waystone a tři návrhy BIP, měsíc před slíbeným termínem.</div>
+  </div>
+  <p class="srcl">Zdroje: BleepingComputer 30. 12. · news.bitcoin.com 3. 12. · delvingbitcoin.org (vlákna 3338, 3789, 3835, 4108) · csrc.nist.gov 30. 12.</p>
+</section>
+
+<section class="s" data-t="1:45">
+  <p class="k">Poctivě na začátek</p>
+  <h2>Co víme a co nevíme</h2>
+  <div class="kv">
+    <div class="card"><h3 class="te">Víme</h3><ul class="b">
+      <li>Úřady USA doporučují opustit eliptické křivky pod 384 bitů a dávají termíny.</li>
+      <li>Anthropic a OpenAI potvrdily, že slabiny jsou v matematice, ne v softwaru.</li>
+      <li>Vývojáři Bitcoinu tvrdí, že nemají neveřejné informace a o konkrétním útoku nevědí.</li>
+      <li>Corallo: známé algoritmy zatím nelámou 128bitovou bezpečnost secp256k1. Panika není na místě, ale spoléhat jen na ni by byla chyba.</li>
+    </ul></div>
+    <div class="card q"><h3 class="re">Nevíme</h3><ul class="b">
+      <li>Co přesně laboratoře našly. Detaily nejsou veřejné.</li>
+      <li>Jestli se to týká secp256k1. NIST ji nejmenuje, pod „křivky menší než 384 bitů“ ale spadá.</li>
+      <li>Jak praktický by útok byl a kolik by stál.</li>
+      <li>Kdy a jestli vůbec se Bitcoin na upgradu shodne.</li>
+    </ul></div>
+  </div>
+  <p class="srcl">Zdroje: BleepingComputer 30. 12. · csrc.nist.gov 30. 12. · Corallo, delvingbitcoin.org/t/waystone-updates/4108</p>
+</section>
+
+<section class="s" data-t="3:00" data-a="cnt">
+  <p class="k">Termíny, které existují</p>
+  <h2>Svět má data v kalendáři. Bitcoin zatím ne.</h2>
+  <div class="cnt">
+    <div class="card"><b id="c1">–</b><p>dní do 15. 3. 2027: Chrome přestane věřit certifikátům s P-256 CA klíčem</p></div>
+    <div class="card"><b id="c2">–</b><p>dní do 31. 12. 2027: NIST zakazuje křivky pod 384 bitů pro nové podpisy</p></div>
+    <div class="card"><b id="c3">–</b><p>dní do 31. 12. 2032: NIST obecně zakazuje algoritmy zranitelné kvantem</p></div>
+    <div class="card"><b class="na">bez data</b><p>aktivace jakéhokoli post-kvantového upgradu Bitcoinu</p></div>
+  </div>
+  <div class="dl">
+    <div class="r"><b>hned</b><p>ECC pod 384 bitů (P-256, Ed25519) zastaralá<small>NIST: „migrujte pryč od těchto křivek hned“</small></p><i>NIST</i></div>
+    <div class="r"><b>po 31. 12. 2028</b><p>RSA a větší křivky (P-384, P-521) zastaralé</p><i>NIST</i></div>
+    <div class="r no"><b>Bitcoin</b><p>NIST Bitcoin nezavazuje a secp256k1 nejmenuje. Rozhodnout musí uzly, těžaři a peněženky.</p><i>—</i></div>
+  </div>
+  <p class="srcl">Zdroje: csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition · BleepingComputer 30. 12. (Chrome)</p>
+</section>
+
+<section class="s" data-t="4:15">
+  <p class="k">Stavební díl 1 · BIP-360</p>
+  <h2>P2MR: nový typ výstupu, který schová klíč</h2>
+  <div class="grid2" style="gap:30px">
+    <div><ul class="b">
+      <li>Pay-to-Merkle-Root. Jako Taproot, jen bez „klíčové cesty“. Výstup nese jen hash stromu skriptů.</li>
+      <li>Veřejný klíč není vidět, dokud mince neutratíte. Adresy začínají <b class="or mono">bc1z</b>.</li>
+      <li>Sám o sobě <b class="or">nepřidává</b> žádný nový podpis. Je to obálka, do které se nové podpisy vloží.</li>
+      <li>Shodují se na něm oba tábory (Waystone i Hashstone).</li>
+    </ul></div>
+    <div class="card" style="align-self:start;border-top:5px solid var(--re)">
+      <h3 class="re">Pozor, reálné riziko dnes</h3>
+      <p style="color:var(--ink)">Neposílejte nic na adresy <b class="mono">bc1z</b> před aktivací. Podle dnešních pravidel jdou utratit bez podpisu.</p>
+      <p style="margin-top:12px">Podvodníci rádi prodávají „kvantově bezpečné“ peněženky dřív, než existuje pravidlo, které je chrání.</p>
+      <p style="margin-top:12px">Autoři BIP-360 mj. Hunter Beast. Waystone uvádí, že BIP-360 nahrazuje.</p>
+    </div>
+  </div>
+  <p class="srcl">Zdroje: pqc.rocks (9. 12.) · Bitcoin Magazine 30. 12. · github.com/bitcoin/bips</p>
+</section>
+
+<section class="s" data-t="5:15" data-a="bars">
+  <p class="k">Stavební díl 2 · nové podpisy</p>
+  <h2>Cena za bezpečnost je velikost</h2>
+  <div class="bars" id="bars"></div>
+  <p class="lead" style="margin-top:20px;font-size:21px"><b class="or">SHRINCS</b> stojí jen na SHA-256, kterou Bitcoin už používá. Malý je jen „stavový“ podpis: peněženka si musí pamatovat, kolikrát podepsala. Po obnově ze seedu stav chybí a podpis je ~5,8 kB.</p>
+  <p class="srcl">Velikost podpisu v bajtech. Zdroje: pqc.rocks · Wuille, delvingbitcoin.org/t/3789 (SHRINCS = BIP-363, P-521) · FIPS 204 (ML-DSA)</p>
+</section>
+
+<section class="s" data-t="6:30" data-a="blocks">
+  <p class="k">Co to udělá s blokem</p>
+  <h2>Větší podpis = méně transakcí v bloku = vyšší poplatky</h2>
+  <div class="blocks">
+    <div class="blk"><h3>Dnes: Schnorr</h3><p>1 vstup, 1 výstup, ~111 vB</p><div class="g" id="b1"></div><span class="n" id="n1">0</span> <span class="mu">transakcí v bloku</span></div>
+    <div class="blk"><h3>SHRINCS stavový</h3><p>~255 vB, asi 2,3× víc</p><div class="g" id="b2"></div><span class="n" id="n2">0</span> <span class="mu">transakcí v bloku</span></div>
+    <div class="blk"><h3>SHRINCS po obnově</h3><p>~1 560 vB, asi 14× víc</p><div class="g" id="b3"></div><span class="n" id="n3">0</span> <span class="mu">transakcí v bloku</span></div>
+  </div>
+  <p class="srcl">Jeden čtvereček = 100 transakcí, blok = 1 000 000 vB. Můj hrubý odhad z velikostí podpisů a slevy za witness (¼), skript a řídicí blok odhadnuté, ne z BIPů.</p>
+</section>
+
+<section class="s" data-t="7:30" data-a="steps">
+  <p class="k">Hlavní spor prosince</p>
+  <h2>Smí zůstat samotná secp256k1?</h2>
+  <div class="steps" id="st">
+    <div class="card"><div class="yr">7. 12.</div><h3>Poinsot a spol.</h3><p>P2MR + SHRINCS + P-521. Povinná záložní SHRINCS větev („Tripwire“), aby šlo starou křivku v nouzi vypnout.</p><span class="pill n">k1 samotná: ne</span></div>
+    <div class="card"><div class="yr">17. 12.</div><h3>Waystone (Wuille)</h3><p>Tripwire pryč. Každý klíč ale musí obsahovat P-521, SHRINCS nebo hybrid. secp256k1 jen v kombinaci.</p><span class="pill n">k1 samotná: ne</span></div>
+    <div class="card"><div class="yr">19. 12.</div><h3>Hashstone (O'Beirne)</h3><p>Stejné díly, ale samotná secp256k1 povolená. Dnešní peněženky a L2 by mohly migrovat postupně.</p><span class="pill y">k1 samotná: ano</span></div>
+    <div class="card"><div class="yr">30. 12.</div><h3>Kompromis (Corallo)</h3><p>Waystone povolí samotnou secp256k1, ale silně doporučí silnější podpis v každé větvi. Bez zmrazování mincí.</p><span class="pill y">k1 samotná: ano</span></div>
+  </div>
+  <p class="lead" style="margin-top:20px;font-size:21px">Proč P-521? Není kvantově odolná, ale má mnohem větší rezervu proti <b class="or">klasickým</b> (třeba AI) útokům. SHRINCS chrání proti <b class="or">kvantu</b>. Dvě různé hrozby, dva různé nástroje.</p>
+  <p class="srcl">Zdroje: delvingbitcoin.org vlákna 3338, 3789, 3835, 4108 · Bitcoin Magazine 30. 12.</p>
+</section>
+
+<section class="s" data-t="8:45">
+  <p class="k">Nejtěžší otázka · BIP-361</p>
+  <h2>Co s mincemi, které se nikdy nepřesunou?</h2>
+  <div class="ph">
+    <div><b>Aktivace</b><span>Nové post-kvantové výstupy existují a peněženky migrují.</span></div>
+    <div><b>Fáze A · asi po 3 letech</b><span>Na staré, zranitelné adresy už nejde posílat.</span></div>
+    <div><b>Fáze B · později</b><span>Staré podpisy (ECDSA, Schnorr) přestanou platit. Zbude jen záchrana přes důkaz, třeba znalost seedu.</span></div>
+  </div>
+  <div class="grid2" style="gap:26px">
+    <div class="card"><h3>Pro</h3><p>Mince, které ukradne kvantový nebo AI útočník, rozvrátí trh. Lepší je je zmrazit než darovat zloději.</p></div>
+    <div class="card"><h3>Proti</h3><p>Zmrazit cizí mince porušuje základní slib Bitcoinu. Waystone zmrazování výslovně vylučuje. Pro P2PK (i Satoshiho mince) žádná záchrana zatím není.</p></div>
+  </div>
+  <p class="srcl">BIP-361, autoři Jameson Lopp a další, stav Draft. Časování fáze B je v textu BIPu nejednotné. Zdroj: github.com/bitcoin/bips/blob/master/bip-0361.mediawiki</p>
+</section>
+
+<section class="s" data-t="10:00">
+  <p class="k">Kdo je kdo</p>
+  <h2>Lidé, které stojí za to sledovat</h2>
+  <div class="who">
+    <div class="card"><span class="h">návrh 7. 12.</span><h3>Antoine Poinsot</h3><p>Návrh ze 7. 12. za 10 vývojářů. Autor BIP-54.</p></div>
+    <div class="card"><span class="h">Delving: sipa</span><h3>Pieter Wuille</h3><p>Waystone 17. 12. Spoluautor Schnorr podpisů (BIP-340).</p></div>
+    <div class="card"><span class="h">kompromis 30. 12.</span><h3>Matt Corallo</h3><p>Kompromis Waystone 30. 12. a tři návrhy BIP.</p></div>
+    <div class="card"><span class="h">Blockstream Research</span><h3>Jonas Nick</h3><p>Spoluautor SHRINCS (s M. Kudinovem). Spoluautor BIP-340.</p></div>
+    <div class="card"><span class="h">Delving: jamesob</span><h3>James O'Beirne</h3><p>Konkurenční návrh Hashstone.</p></div>
+    <div class="card"><span class="h">BIP-360</span><h3>Hunter Beast</h3><p>Spoluautor P2MR. Podle něj oba tábory došly v zásadě ke stejnému návrhu.</p></div>
+    <div class="card"><span class="h">BIP-361</span><h3>Jameson Lopp</h3><p>Hlavní autor návrhu na postupné vypnutí starých podpisů.</p></div>
+    <div class="card"><span class="h">prusnak/pqc.rocks</span><h3>Pavol Rusnák</h3><p>Přehled post-kvantových podpisů pro Bitcoin. Spoluautor BIP-39.</p></div>
+  </div>
+  <p class="srcl">Prohlášení z 3. 12. podepsali: Poinsot, Fields, Sanders, Nick, Corallo, Ford, Murch, Wuille, Ruffing.</p>
+</section>
+
+<section class="s" data-t="11:15">
+  <p class="k">Mimo kvanta</p>
+  <h2>Co dalšího se v Bitcoinu děje</h2>
+  <div class="grid2" style="gap:26px">
+    <div class="card" style="border-top:5px solid var(--te)"><div class="yr">BIP-54 · Consensus Cleanup</div><h3>Oprava čtyř starých chyb</h3><p>Útok „timewarp“, pomalu ověřitelné bloky, slabina Merkleho stromu, duplicitní coinbase. Autoři Poinsot a Corallo. Specifikace hotová, datum aktivace ne. V listopadu bylo kompatibilních asi 42 % bloků.</p></div>
+    <div class="card" style="border-top:5px solid var(--re)"><div class="yr">BIP-110 · srpen 2026</div><h3>Soft fork, který neprošel</h3><p>Dočasné omezení dat v transakcích (proti inscriptions). Prah jen 55 % bloků. Signalizovalo 2,5 %. Menšinový řetězec se 8. 8. odtrhl a zastavil na ~0,15 % hashrate.</p></div>
+  </div>
+  <p class="lead" style="margin-top:22px;font-size:22px">Lekce pro kvantový upgrade: bez široké shody uzlů, těžařů a peněženek se nic neaktivuje. Proto ty kompromisy.</p>
+  <p class="srcl">Zdroje: bip-54.com (data k 16. 11. 2026) · crypto.news 11. 8. 2026</p>
+</section>
+
+<section class="s" data-t="12:30">
+  <p class="k">Co s tím teď</p>
+  <h2>Co má dělat běžný držitel</h2>
+  <div class="tips">
+    <div><b>Nepanikařit.</b> Žádné veřejné prolomení secp256k1 neexistuje a upgrade se chystá.</div>
+    <div><b>Nic na bc1z</b> před aktivací. A pozor na „kvantově bezpečné“ produkty.</div>
+    <div><b>Nepoužívat adresy dvakrát.</b> Běžná adresa ukazuje klíč až při utracení.</div>
+    <div><b>Vědět, kde je klíč vidět:</b> staré P2PK, opakované adresy a Taproot ho ukazují hned.</div>
+    <div><b>Sledovat svou peněženku.</b> Podpora nových výstupů přijde od výrobců, ne z Twitteru.</div>
+    <div><b>Ověřovat zdroje.</b> Primární text na Delving Bitcoin a v repozitáři BIPů, ne titulky.</div>
+  </div>
+  <p class="srcl">Moje doporučení, ne rada vývojářů. Varování k bc1z: Bitcoin Magazine 30. 12.</p>
+</section>
+
+<section class="s" data-t="13:30">
+  <p class="k">Kde sledovat</p>
+  <h2>Primární zdroje místo titulků</h2>
+  <div class="follow">
+    <div><b>Delving Bitcoin</b><span>delvingbitcoin.org</span><p>Fórum vývojářů. Tady vznikly Waystone i Hashstone.</p></div>
+    <div><b>Bitcoin Dev mailing list</b><span>groups.google.com/g/bitcoindev</span><p>Oficiální žádosti o review návrhů.</p></div>
+    <div><b>Repozitář BIPů</b><span>github.com/bitcoin/bips</span><p>Text návrhů a jejich stav (Draft, Complete…).</p></div>
+    <div><b>Návrhy Waystone</b><span>github.com/BitcoinWaystone/bips</span><p>Tři nové návrhy z 30. 12. k připomínkám.</p></div>
+    <div><b>pqc.rocks</b><span>github.com/prusnak/pqc.rocks</span><p>Přehled podpisů a jejich velikostí. Sledujte datum aktualizace.</p></div>
+    <div><b>Bitcoin Optech</b><span>bitcoinops.org</span><p>Týdenní technický souhrn v angličtině.</p></div>
+  </div>
+</section>
+
+<section class="s end" data-t="14:30">
+  <p class="k">Díky!</p>
+  <h1>Otázky?</h1>
+  <p class="lead" style="margin-top:22px">Michal Sýkora · Orangepillsen</p>
+</section>
+
+<section class="s" data-t="záloha">
+  <p class="k">Zdroje</p>
+  <h2 style="font-size:34px">Kde si to ověřit</h2>
+  <div class="refs">
+    <p><b>NIST, 30. 12. 2026:</b> <a href="https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition">Accelerating Cryptographic Algorithm Transition</a></p>
+    <p><b>BleepingComputer, 30. 12.:</b> <a href="https://www.bleepingcomputer.com/news/security/nsa-confirms-weaknesses-in-ecc-dsa-and-diffie-hellman-cryptography/">NSA confirms weaknesses in ECC, DSA, and Diffie-Hellman</a></p>
+    <p><b>Prohlášení 9 vývojářů, 3. 12.:</b> <a href="https://news.bitcoin.com/technology/9-bitcoin-developers-make-joint-statement-prioritizing-quantum-defense/">news.bitcoin.com</a></p>
+    <p><b>Waystone (Wuille), 17. 12.:</b> <a href="https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789">delvingbitcoin.org/t/3789</a></p>
+    <p><b>Hashstone (O'Beirne), 19. 12.:</b> <a href="https://delvingbitcoin.org/t/hashstone-hashcover-p-521/3835">delvingbitcoin.org/t/3835</a></p>
+    <p><b>Waystone updates (Corallo), 30. 12.:</b> <a href="https://delvingbitcoin.org/t/waystone-updates/4108">delvingbitcoin.org/t/4108</a></p>
+    <p><b>Bitcoin Magazine, 30. 12.:</b> <a href="https://bitcoinmagazine.com/news/waystone-compromise-bitcoin-post-quantum-upgrade">Waystone Compromise</a></p>
+    <p><b>pqc.rocks</b> (Pavol Rusnák, stav 9. 12.): <a href="https://pqc.rocks/#bitcoin-integration">pqc.rocks</a></p>
+    <p><b>BIP-361:</b> <a href="https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki">github.com/bitcoin/bips</a></p>
+    <p><b>BIP-54:</b> <a href="https://bip-54.com/">bip-54.com</a> · <b>BIP-110:</b> <a href="https://crypto.news/bip-110-bitcoin-fork-failed-governance-2026/">crypto.news 11. 8. 2026</a></p>
+    <p><b>SHRINCS:</b> M. Kudinov, J. Nick, ePrint 2025/2203 · <b>ML-DSA:</b> NIST FIPS 204</p>
+  </div>
+</section>
+
+<div class="foot"><span><span id="pg"></span> · Bitcoin po prosinci 2026</span></div>
+<div id="bar"></div>
+</div></div>
+
+<div id="nav"><button id="bP" aria-label="Předchozí slajd">‹</button><button id="bN" aria-label="Další slajd">›</button><button id="bNo" aria-label="Poznámky">N</button><button id="bF" aria-label="Celá obrazovka">⛶</button></div>
+<div id="notes"><div id="nh"><span><b id="ns"></b> <span id="ntm"></span></span><span>Uběhlo: <b id="clock">0:00</b> z 15:00 · R vynuluje</span></div><div class="nt" id="nt"></div></div>
+<div id="list"><h1 class="lt">Bitcoin po prosinci 2026</h1><p class="lh">Náhled pro mobil: slajdy pod sebou, poznámky pod každým. Na šířku telefonu se zobrazí jako prezentace.</p><div id="lw"></div></div>
+<div id="script"></div>
+
+<template id="notes-src">
+<div>
+<p><b>Cíl: 30 s.</b> „Před měsícem bych vám tu vyprávěl o Enigmě. Pak přišel prosinec. Dnes vám ukážu, co se v Bitcoinu chystá, kdo za tím stojí a jaké termíny opravdu existují. U všeho je zdroj, protože tohle téma je plné titulků a málo primárních textů.“</p>
+<p><b>Před konferencí:</b> projdi zdroje znovu (hlavně Delving Bitcoin a BitcoinWaystone/bips). Vývojáři slíbili návrhy do konce ledna, něco se mohlo změnit. Datum „Stav k“ na titulním slajdu uprav.</p>
+</div>
+<div>
+<p><b>Cíl: 1:15.</b> Události naskakují samy. Mluv jen k tučným částem.</p>
+<ul>
+<li><b>2. 12.:</b> ONCD (Úřad národního kybernetického ředitele), NSA a CISA. Anthropic a OpenAI potvrdily, že při testování nevydaných modelů nezávisle našly slabiny v matematických základech, ne v softwaru. Úřady zdůraznily, že nejde o bezprostřední a plošnou hrozbu.</li>
+<li><b>3. 12.:</b> devět vývojářů jako jednotlivci: Antoine Poinsot, Cory Fields, Greg Sanders, Jonas Nick, Matt Corallo, Michael Ford, Murch, Pieter Wuille, Tim Ruffing. Citace: „Dostupnost post-kvantových podpisů v Bitcoinu je teď naše nejvyšší priorita.“ Neznají konkrétní útok a nemají neveřejné informace.</li>
+<li><b>Pozor na čísla:</b> prohlášení 3. 12. podepsalo 9 lidí. Návrh 7. 12. na Delving Bitcoin byl za 10 (Poinsot + 9 dalších). Některá média to pletou.</li>
+<li><b>30. 12.:</b> společné prohlášení ODNI, ONCD, NSA, CISA a NIST, téhož dne NIST zveřejnil nové termíny.</li>
+</ul>
+</div>
+<div>
+<p><b>Cíl: 1:15.</b> Tohle je slajd, který tě chrání před „plácnutím“. Řekni nahlas, co nevíme.</p>
+<ul>
+<li>NIST mluví o „cryptanalytic advances disclosed by U.S. frontier SI labs“. Co přesně našli, není veřejné.</li>
+<li>secp256k1 v dokumentech NIST ani úřadů jmenovitě není. Že spadá mezi „křivky menší než 384 bitů“, je logický výklad (má 256 bitů), ne citace.</li>
+<li>Corallo 30. 12. na Delving Bitcoin: tvrzení o subexponenciálních algoritmech na ECDLP považuje za „věrohodná“, ale ne jistá. Známé algoritmy podle něj 128bitovou úroveň secp256k1 nelámou. Sám ale počítá s tím, že 256bitové křivky jsou „materiálně oslabené“.</li>
+</ul>
+</div>
+<div>
+<p><b>Cíl: 1:15.</b> Čísla nahoře se počítají živě podle dnešního data.</p>
+<ul>
+<li><b>NIST 30. 12.:</b> ECC pod 384 bity (P-256, Ed25519) zastaralá hned, po 31. 12. 2027 zakázaná kromě ověřování starých podpisů. RSA a P-384+ zastaralé po 31. 12. 2028. Obecný zákaz algoritmů zranitelných kvantem po 31. 12. 2032. Nahrazuje dřívější plán (SP 800-131A, IR 8547).</li>
+<li><b>Chrome 15. 3. 2027:</b> přestane věřit řetězcům certifikátů s P-256 klíčem CA (jen veřejné kořeny v Chrome Root Store).</li>
+<li><b>Pointa:</b> „Banky a weby mají termín. Bitcoin nemá šéfa, který by termín vyhlásil. Musí se shodnout všichni, a to trvá.“</li>
+</ul>
+</div>
+<div>
+<p><b>Cíl: 1 min.</b></p>
+<ul>
+<li>P2MR = Pay-to-Merkle-Root. Taproot má dvě cesty utracení: klíčem (veřejný klíč je vidět přímo ve výstupu) a skriptem. P2MR klíčovou cestu vyhodí, výstup obsahuje jen kořen stromu skriptů. Klíč se ukáže až při utracení.</li>
+<li>BIP-360 se postupně jmenoval P2QRH, P2TSH a dnes P2MR. Waystone BIP uvádí, že BIP-360 nahrazuje.</li>
+<li><b>Varování z Bitcoin Magazine:</b> před aktivací jsou P2MR výstupy podle dnešních pravidel utratitelné bez podpisu. Kdo tam dnes pošle peníze, přijde o ně.</li>
+</ul>
+</div>
+<div>
+<p><b>Cíl: 1:15.</b> Pruhy se natáhnou samy. Schnorr je skoro neviditelný, to je pointa.</p>
+<ul>
+<li><b>Schnorr/secp256k1 (dnes):</b> podpis 64 B, klíč 32 B.</li>
+<li><b>P-521 (secp521r1):</b> Schnorr na větší standardní křivce, podpis 131 B, klíč 66 B. Není kvantově odolná.</li>
+<li><b>SHRINCS (BIP-363):</b> hashový podpis od Jonase Nicka a Mikhaila Kudinova. Klíč 48 B, stavový podpis 548 až 4 615 B (roste s počtem použití), bezestavový 5 777 B.</li>
+<li><b>ML-DSA-44</b> (mřížkový standard NIST): podpis 2 420 B, klíč 1 312 B. Jen pro srovnání, v Bitcoinu se nenavrhuje.</li>
+<li><b>Stav:</b> peněženka si pamatuje, kolik podpisů už udělala. Když obnovíte ze seedu, tuhle informaci nemá, a musí použít velký bezestavový podpis.</li>
+</ul>
+</div>
+<div>
+<p><b>Cíl: 1 min.</b> Bloky se plní živě.</p>
+<p>Odhad je můj, ne z BIPů: transakce s 1 vstupem a 1 výstupem přes Taproot má ~111 vB. Nahradím-li 64bajtový podpis SHRINCS podpisem (+ klíč a odhad skriptu), witness se zvětší. Witness se počítá za čtvrtinu, proto je nárůst „jen“ 2,3× u stavového a asi 14× u bezestavového podpisu. Pokud se někdo ptá na přesná čísla, řekni, že záleží na skriptu a že jde o řád.</p>
+<p>Pointa: „Kvantová bezpečnost není zadarmo. Platit ji budeme místem v bloku.“</p>
+</div>
+<div>
+<p><b>Cíl: 1:15.</b> Karty se rozsvěcují postupně.</p>
+<ul>
+<li><b>Tripwire (7. 12.):</b> povinná záložní SHRINCS větev, aby šlo starou křivku při prolomení rychle vypnout. Kritika: kdo rozhodne, že je čas vypnout? Tlak na Core a těžaře.</li>
+<li><b>Waystone 17. 12.:</b> Wuille. Bez Tripwire, ale bez samotné secp256k1.</li>
+<li><b>Hashstone 19. 12.:</b> O'Beirne. Argument: lidé mohou utrácet jako dnes a mít záložní větev. Corallo namítal, že to spoléhá na skrytý veřejný klíč, což mnoho workflow nedovolí.</li>
+<li><b>30. 12.:</b> Corallo: konsenzus potřebuje širokou shodu, takže secp256k1 zpět jako volba, ale silně nedoporučená. Tři návrhy: Wayscript (pravidla skriptu), Waystone (typ výstupu), Schnorr pro secp521r1. Žádné zmrazení mincí.</li>
+<li>Hunter Beast: tábory „konvergovaly na v podstatě stejný návrh“.</li>
+</ul>
+</div>
+<div>
+<p><b>Cíl: 1:15.</b> Tady buď opatrný, je to nejcitlivější téma.</p>
+<ul>
+<li>BIP-361 (Lopp, Papathanasiou, Smith, Ross, Vaile, Dallaire-Demers), stav Draft, přidělen 11. 2. 2026.</li>
+<li>Fáze A: 160 000 bloků (asi 3 roky) po aktivaci nejde posílat na zranitelné adresy. Fáze B: staré podpisy neplatí. Text BIPu uvádí jednou „2 roky po fázi A“ a jinde „5 let po aktivaci“, proto na slajdu jen „později“.</li>
+<li>Záchrana: důkaz znalosti hardened rodičovského klíče BIP-32 nebo ZK důkaz. Pro P2PK žádná záchrana není, autoři odkazují na samostatný návrh „Hourglass“.</li>
+<li>BIP-361 závisí na nějakém post-kvantovém BIPu, sám nic neaktivuje. Waystone zmrazení vylučuje, takže jde o dva oddělené spory.</li>
+</ul>
+</div>
+<div>
+<p><b>Cíl: 1:15.</b> Nejmenuj všechny, vyber tři a řekni, proč je sledovat.</p>
+<p>Afilace neuváděj, pokud si nejsi jistý, kromě Blockstream Research u Jonase Nicka (uvádí to pqc.rocks).</p>
+<p>Pavol Rusnák je spoluzakladatel SatoshiLabs (Trezor) a spoluautor BIP-39, tedy standardu seed frází. Jeho pqc.rocks je dobrý přehled, ale je ze 9. 12., tedy před Waystone a kompromisem. Tam ještě stojí, že samotná secp256k1 je vyloučená.</p>
+</div>
+<div>
+<p><b>Cíl: 1:15.</b> Krátce, je to kontext.</p>
+<ul>
+<li><b>BIP-54:</b> timewarp, max. 2 500 legacy sigops na transakci, zákaz 64bajtových transakcí bez witness, coinbase nLockTime = výška − 1. Pravidlo pro těžaře je v Core od září 2026, validační pravidla v review. Antoine Riard naznačil realistickou aktivaci ve 2. pololetí 2027. 41,7 % bloků kompatibilních k 16. 11. není hlasování.</li>
+<li><b>BIP-110:</b> jednoroční omezení dat, podporoval mj. Luke Dashjr. Povinná signalizace od bloku 961 632 (7. 8. 2026), 51 z 2 016 bloků. Neměl replay ochranu.</li>
+<li>CTV (OP_CHECKTEMPLATEVERIFY) má podle sekundárních zdrojů aktivační klient s timeoutem v březnu 2027 a skoro nulovou podporou těžařů. Z primárního zdroje neověřeno, proto není na slajdu.</li>
+</ul>
+</div>
+<div>
+<p><b>Cíl: 1 min.</b> Vyber tři tipy. Řekni jasně, že jsou to tvoje doporučení.</p>
+<p>Taproot (bc1p) ukazuje upravený veřejný klíč přímo ve výstupu. Běžné bc1q adresy ukazují jen hash klíče, dokud se neutrácí. Při utracení je klíč chvíli vidět v mempoolu.</p>
+</div>
+<div>
+<p><b>Cíl: 1 min.</b> „Pokud si z dneška odnesete jednu věc: čtěte Delving Bitcoin a repozitář BIPů, ne titulky. Za měsíc bude polovina toho, co jsem řekl, jinak.“</p>
+</div>
+<div>
+<p><b>5 minut dotazů.</b> Připravené odpovědi:</p>
+<ul>
+<li><b>„Je secp256k1 prolomená?“</b> Veřejně ne. Úřady ji nejmenují. Vývojáři předpokládají oslabení a jednají preventivně.</li>
+<li><b>„Kdy bude upgrade?“</b> Nikdo datum nevyhlásil. Aktivace se v návrzích řeší „později“.</li>
+<li><b>„Proč ne ML-DSA od NISTu?“</b> SHRINCS stojí jen na SHA-256, kterou Bitcoin už potřebuje. Mřížky jsou novější předpoklad a podpis je větší.</li>
+<li><b>„Přijdu o mince?“</b> Waystone zmrazení vylučuje. BIP-361 je samostatný a sporný návrh.</li>
+<li><b>Dotaz na detail, který nevíš:</b> „To je otázka pro autory, odkaz je na posledním slajdu.“ Pokud je v sále Urza nebo Sodomák, klidně jim předej slovo.</li>
+</ul>
+</div>
+<div>
+<p>Záložní slajd se zdroji. Odkazy jsou klikací.</p>
+</div>
+</template>
+<script>
+{
+const $=id=>document.getElementById(id);
+const S=[...document.querySelectorAll('#stage .s')];
+const N=S.length;
+const nsrc=[...$('notes-src').content.children].map(d=>d.innerHTML);
+const stage=$('stage');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let i=0,t0=null,mode='';
+const A={},timers={};
+const later=(key,fn,ms)=>{(timers[key]=timers[key]||[]).push(setTimeout(fn,reduce?0:ms))};
+const clear=key=>{(timers[key]||[]).forEach(clearTimeout);timers[key]=[]};
+const cz=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+
+A.ev={enter(){clear('ev');const t=[...$('ev').querySelectorAll('.t')];t.forEach(x=>x.classList.remove('on'));t.forEach((x,j)=>later('ev',()=>x.classList.add('on'),300+j*1100))}};
+
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const days=(y,m,d)=>Math.max(0,Math.round((new Date(y,m-1,d)-today())/864e5));
+A.cnt={enter(){const tg=[[$('c1'),days(2027,3,15)],[$('c2'),days(2027,12,31)],[$('c3'),days(2032,12,31)]];const t1=performance.now();
+  const tick=()=>{const p=Math.min(1,(performance.now()-t1)/(reduce?1:1200));tg.forEach(([el,v])=>el.textContent=cz(v*(1-(1-p)**3)));if(p<1)requestAnimationFrame(tick)};tick()}};
+
+const B=[['Schnorr, secp256k1','dnes v Bitcoinu',64,'--te'],['P-521 Schnorr','navrženo, není kvantově odolné',131,'--te'],['SHRINCS stavový','navrženo, minimum',548,'--or'],['ML-DSA-44','standard NIST, jen pro srovnání',2420,'--dim'],['SHRINCS stavový','maximum',4615,'--or'],['SHRINCS bezestavový','po obnově ze seedu',5777,'--re']];
+$('bars').innerHTML=B.map(b=>'<div class="r"><b>'+b[0]+'<small>'+b[1]+'</small></b><div class="tr"><div class="f" style="background:var('+b[3]+')"></div></div><i>'+cz(b[2])+' B</i></div>').join('');
+A.bars={enter(){clear('ba');const f=[...$('bars').querySelectorAll('.f')];f.forEach(x=>{x.style.transition='none';x.style.width='0'});void $('bars').offsetWidth;
+  f.forEach((x,j)=>later('ba',()=>{x.style.transition='';x.style.width=Math.max(0.6,B[j][2]/5777*100)+'%'},200+j*450))}};
+
+const BL=[['b1','n1',9009],['b2','n2',3921],['b3','n3',641]];
+BL.forEach(([g])=>$(g).innerHTML='<i></i>'.repeat(100));
+A.blocks={enter(){clear('bl');BL.forEach(([g,n,v])=>{const cells=[...$(g).children];cells.forEach(c=>c.classList.remove('on'));$(n).textContent='0';
+  const k=Math.ceil(v/100);for(let j=0;j<k;j++)later('bl',()=>{cells[j].classList.add('on');$(n).textContent=cz(Math.min(v,(j+1)*100))},300+j*28);
+  later('bl',()=>$(n).textContent=cz(v),300+k*28+50)})}};
+
+A.steps={enter(){clear('st');const c=[...$('st').children];c.forEach(x=>x.classList.remove('on'));c.forEach((x,j)=>later('st',()=>x.classList.add('on'),300+j*1300))}};
+const active=new Set();
+const enter=s=>{const a=A[s.dataset.a];if(a&&a.enter)a.enter(performance.now())};
+const loop=t=>{for(const s of active){const a=A[s.dataset.a];if(a&&a.frame)a.frame(t)}requestAnimationFrame(loop)};
+requestAnimationFrame(loop);
+
+/* ---------- deck ---------- */
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const fit=()=>{const k=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform='translate(-50%,-50%) scale('+k+')'};
+const show=n=>{
+  i=Math.max(0,Math.min(N-1,n));
+  S.forEach((s,j)=>s.classList.toggle('on',j===i));
+  active.clear();if(mode==='deck'){active.add(S[i]);enter(S[i])}
+  $('pg').textContent=(i+1)+' / '+N;
+  $('bar').style.width=(100*i/(N-1))+'%';
+  $('ns').textContent='Slajd '+(i+1)+' / '+N;
+  $('ntm').textContent='· začít v '+S[i].dataset.t;
+  $('nt').innerHTML=nsrc[i]||'';
+  if(i>0&&t0===null)t0=Date.now();
+  try{if(location.hash!=='#s'+(i+1))history.replaceState(null,'','#s'+(i+1))}catch(e){}
+};
+setInterval(()=>{if(t0!==null){const e=(Date.now()-t0)/1000,c=$('clock');c.textContent=fmt(e);c.style.color=e>900?'#ef476f':e>780?'#ffd166':''}},1000);
+
+/* list mode for phones in portrait */
+const lw=$('lw');let io=null;
+const toList=()=>{lw.innerHTML='';S.forEach((s,j)=>{const w=document.createElement('div');w.className='w';const inn=document.createElement('div');inn.className='in';inn.appendChild(s);w.appendChild(inn);lw.appendChild(w);
+  const d=document.createElement('details');d.innerHTML='<summary>Poznámky ke slajdu '+(j+1)+'</summary><div class="nt">'+(nsrc[j]||'')+'</div>';lw.appendChild(d)});
+  sizeList();active.clear();
+  io=new IntersectionObserver(es=>{for(const e of es){const s=e.target.querySelector('.s');if(e.isIntersecting){if(!active.has(s)){active.add(s);enter(s)}}else active.delete(s)}},{threshold:.4});
+  lw.querySelectorAll('.w').forEach(w=>io.observe(w))};
+const sizeList=()=>{const W=lw.clientWidth||innerWidth-24,k=W/1280;lw.querySelectorAll('.w').forEach(w=>{w.style.height=(720*k)+'px';w.firstChild.style.transform='scale('+k+')'})};
+const toDeck=()=>{if(io){io.disconnect();io=null}const foot=stage.querySelector('.foot');S.forEach(s=>stage.insertBefore(s,foot));lw.innerHTML=''};
+const setMode=()=>{const m=innerWidth<760&&innerHeight>innerWidth?'list':'deck';
+  if(m===mode){m==='list'?sizeList():fit();return}
+  mode=m;document.body.classList.toggle('list',m==='list');
+  if(m==='list')toList();else{toDeck();fit();show(i)}};
+addEventListener('resize',setMode);
+
+const script=$('script');
+script.innerHTML='<h1>Scénář přednášky</h1><p class="t">S zavře · Ctrl+P vytiskne</p>'+S.map((s,j)=>'<h2>'+(j+1)+'. '+s.querySelector('h1,h2').textContent+'</h2><p class="t">začít v '+s.dataset.t+'</p>'+(nsrc[j]||'')).join('');
+
+const fs=()=>{try{const d=document,el=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}}catch(e){}};
+const typing=()=>{const a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')};
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(typing()){if(e.key==='Escape')document.activeElement.blur();if(!['PageDown','PageUp'].includes(e.key))return}
+  const k=e.key;
+  if(['ArrowRight','PageDown',' ','Enter','ArrowDown'].includes(k)){show(i+1);e.preventDefault()}
+  else if(['ArrowLeft','PageUp','Backspace','ArrowUp'].includes(k)){show(i-1);e.preventDefault()}
+  else if(k==='Home')show(0);else if(k==='End')show(N-1);
+  else if(k==='n'||k==='N')$('notes').classList.toggle('on');
+  else if(k==='f'||k==='F')fs();
+  else if(k==='s'||k==='S')script.classList.toggle('on');
+  else if(k==='r'||k==='R'){t0=Date.now();$('clock').textContent='0:00'}
+  else if(k==='Escape'){$('notes').classList.remove('on');script.classList.remove('on')}
+});
+const inter=el=>el.closest('button,input,a,label,.demo');
+$('vp').addEventListener('click',e=>{if(inter(e.target))return;show(e.clientX>innerWidth/3?i+1:i-1)});
+let tx=null,ty=null;
+$('vp').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;$('nav').classList.add('show')},{passive:true});
+$('vp').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){show(dx<0?i+1:i-1)}tx=null},{passive:true});
+$('bP').addEventListener('click',()=>show(i-1));
+$('bN').addEventListener('click',()=>show(i+1));
+$('bNo').addEventListener('click',()=>$('notes').classList.toggle('on'));
+$('bF').addEventListener('click',fs);
+
+const h=parseInt((location.hash.match(/^#s(\d+)$/)||[])[1]||'1',10);
+i=Math.max(0,Math.min(N-1,h-1));
+setMode();
+}
+</script>
+</body>
+</html>

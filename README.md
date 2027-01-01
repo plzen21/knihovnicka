@@ -20,3 +20,5 @@ Each presentation is a self-contained `index.html` in its own folder under `prez
 
 ## Handing over
 Add new maintainers in Settings → Collaborators, or move the repository to the community's GitHub organization (Settings → Transfer).
+
+`prezentace/chystane-zmeny/`: talk for the February 2027 minikonference. Keys ← → or space, N speaker notes with sources, F fullscreen, S full script. On a phone in portrait the slides are stacked with notes.
